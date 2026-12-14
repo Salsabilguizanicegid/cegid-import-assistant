@@ -1,0 +1,57 @@
+{
+  "type": "BALANCE-MONO",
+  "form_id": "#BALANCE-MONO",
+  "label": "Balance mono-liasse",
+  "category": "accounting",
+  "schema_cached": true,
+  "aliases": [
+    "balance",
+    "balance mono",
+    "grand livre",
+    "comptes",
+    "mono liasse"
+  ],
+  "columns": [
+    {
+      "col_index": 1,
+      "name": "Numéro de compte",
+      "type": "Texte",
+      "max_len": 12,
+      "required": true,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 2,
+      "name": "Libellé du compte",
+      "type": "Texte",
+      "max_len": 60,
+      "required": true,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 3,
+      "name": "Solde débiteur",
+      "type": "Numérique",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 4,
+      "name": "Solde créditeur",
+      "type": "Numérique",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    }
+  ],
+  "col_count": 4
+}

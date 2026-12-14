@@ -1,0 +1,15 @@
+# --- Noyau (nécessaire pour lancer l'appli, y compris la démo CSV) ---
+fastapi
+uvicorn[standard]
+rapidfuzz
+python-multipart
+python-dotenv
+
+# --- Lecture des fichiers EXCEL (facultatif : les CSV marchent sans) ---
+# pandas est épinglé pour éviter la résolution interminable sur Python 3.12.
+pandas==2.2.3
+openpyxl
+
+# --- Outils de dev (facultatif) ---
+pytest
+# mcp   # seulement pour mcp_server.py, inutile pour la démo

@@ -1,0 +1,6 @@
+# Dépendances MINIMALES pour la démo (fichiers CSV). Installation rapide, sans pandas.
+fastapi
+uvicorn[standard]
+rapidfuzz
+python-multipart
+python-dotenv

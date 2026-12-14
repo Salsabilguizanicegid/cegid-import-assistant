@@ -1,0 +1,280 @@
+{
+  "type": "2069RCI-IV",
+  "form_id": "#2069RCI-IV",
+  "label": "MECENAT - Liste des bénéficiaires finaux",
+  "category": "fiscal",
+  "col_count": 25,
+  "aliases": [
+    "mecenat",
+    "mécénat",
+    "bénéficiaires finaux",
+    "beneficiaires finaux",
+    "liste des bénéficiaires",
+    "dons",
+    "2069",
+    "rci",
+    "don",
+    "association",
+    "associations",
+    "organisme",
+    "organismes",
+    "charité",
+    "charite",
+    "fondation",
+    "fondations",
+    "oeuvre",
+    "œuvre"
+  ],
+  "columns": [
+    {
+      "col_index": 1,
+      "name": "Montant des dons",
+      "type": "Numérique",
+      "max_len": null,
+      "required": true,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 2,
+      "name": "Date de versement",
+      "type": "JJ/MM/AAAA",
+      "max_len": null,
+      "required": true,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 3,
+      "name": "Bénéficiaire - N°SIREN ou RNA",
+      "type": "Texte",
+      "max_len": 14,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": "Identifiant libre — le produit ne valide pas le type (RNA en W accepté)."
+    },
+    {
+      "col_index": 4,
+      "name": "Bénéficiaire - Forme juridique",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": true,
+      "ref_table": "formes",
+      "remarques": "Saisie libre ; Cf onglet Formes juridiques"
+    },
+    {
+      "col_index": 5,
+      "name": "Bénéficiaire - Dénomination",
+      "type": "Texte",
+      "max_len": 35,
+      "required": true,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 6,
+      "name": "Bénéficiaire - Complément de dénomination",
+      "type": "Texte",
+      "max_len": 35,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 7,
+      "name": "Bénéficiaire  N° de voie",
+      "type": "Texte",
+      "max_len": 4,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 8,
+      "name": "Bénéficiaire - Type de voie",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": true,
+      "ref_table": "btq",
+      "remarques": "cf.onglet Tables, Adresse : n° voie complémentaire"
+    },
+    {
+      "col_index": 9,
+      "name": "Bénéficiaire - Voie",
+      "type": "Texte",
+      "max_len": 30,
+      "required": true,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 10,
+      "name": "Bénéficiaire - Complément de voie",
+      "type": "Texte",
+      "max_len": 35,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 11,
+      "name": "Bénéficiaire - Code postal",
+      "type": "Numérique",
+      "max_len": 5,
+      "required": true,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 12,
+      "name": "Bénéficiaire - Commune",
+      "type": "Texte",
+      "max_len": 35,
+      "required": true,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 13,
+      "name": "Bénéficiaire - Pays (Si <> de France)",
+      "type": "Texte",
+      "max_len": 2,
+      "required": false,
+      "is_code": true,
+      "ref_table": "pays_iso",
+      "remarques": "cf.onglet Tables, Codes Pays ISO"
+    },
+    {
+      "col_index": 14,
+      "name": "Intermédiaire - N°SIREN ou RNA",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": "Identifiant libre — le produit ne valide pas le type (RNA en W accepté)."
+    },
+    {
+      "col_index": 15,
+      "name": "Intermédiaire - Forme juridique",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": true,
+      "ref_table": "formes",
+      "remarques": null
+    },
+    {
+      "col_index": 16,
+      "name": "Intermédiaire - Dénomination",
+      "type": "Texte",
+      "max_len": 35,
+      "required": true,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 17,
+      "name": "Intermédiaire - Complément de dénomination",
+      "type": "Texte",
+      "max_len": 35,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 18,
+      "name": "Intermédiaire  N° de voie",
+      "type": "Texte",
+      "max_len": 4,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 19,
+      "name": "Intermédiaire - Type de voie",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": true,
+      "ref_table": "btq",
+      "remarques": "cf.onglet Tables, Adresse : n° voie complémentaire"
+    },
+    {
+      "col_index": 20,
+      "name": "Intermédiaire - Voie",
+      "type": "Texte",
+      "max_len": 30,
+      "required": true,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 21,
+      "name": "Intermédiaire - Complément de voie",
+      "type": "Texte",
+      "max_len": 35,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 22,
+      "name": "Intermédiaire - Code postal",
+      "type": "Numérique",
+      "max_len": 5,
+      "required": true,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 23,
+      "name": "Intermédiaire - Commune",
+      "type": "Texte",
+      "max_len": 35,
+      "required": true,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 24,
+      "name": "Intermédiaire - Pays (Si <> de France)",
+      "type": "Texte",
+      "max_len": 2,
+      "required": false,
+      "is_code": true,
+      "ref_table": "pays_iso",
+      "remarques": "cf.onglet Tables, Codes Pays ISO"
+    },
+    {
+      "col_index": 25,
+      "name": "Valeur de la contrpartie",
+      "type": "Numérique",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    }
+  ]
+}

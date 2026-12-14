@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+pandas
+openpyxl
+rapidfuzz
+mcp
+python-multipart
+pytest
+python-dotenv

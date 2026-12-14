@@ -1,0 +1,14 @@
+﻿#SOCIETES;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+Code*;Raison sociale;SIRET*;Pays*;Référentiel*;Forme juridique;Adresse-n;Adresse-type;Adresse-rue;Adresse-ruecomp;Adresse-code postal;Adresse-ville;Adresse Ets-n;Adresse Ets-type;Adresse Ets-rue;Adresse Ets-ruecomp;Adresse Ets-code postal;Adresse Ets-ville;APE;Activité principale;email;Pôle;Sous-pôle;Division;Branche;Activité;Devise;Consolidée;DGE;Métier;Région;Zone;Enseigne;Caisse;Adresse SIE-nom;Adresse SIE-n;Adresse SIE-type;Adresse SIE-rue;Adresse SIE-ruecomp;Adresse SIE-code postal;Adresse SIE-ville;Ancienne adresse-n;Ancienne adresse-type;Ancienne adresse-rue;Ancienne adresse-ruecomp;Ancienne adresse-code postal;Ancienne adresse-ville;ROF-BA;ROF-BIC;ROF-BNC;ROF-CVAE;ROF-IS;ROF-RCM;ROF-RF;ROF-TS;ROF-TVA;ROF-TGAP;TVA-Intracom;TVA-Périodicité
+SOC001;HOLDING ATLAS;62096654287070;FR;IS-DC;SAS;10;;RUE DE LA PAIX;;75002;PARIS;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+SOC002;GROUPE MERIDIEN;22971028225122;FR;IS-DC;SAS;10;;RUE DE LA PAIX;;75002;PARIS;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+SOC003;FINANCES DU NORD;39370450528551;FR;IS-DC;SAS;10;;RUE DE LA PAIX;;75002;PARIS;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+SOC004;TECH AVENIR;96654259874716;FR;IS-DC;SAS;10;;RUE DE LA PAIX;;75002;PARIS;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+SOC005;IMMO DU SUD;74292474116674;FR;IS-DC;SAS;10;;RUE DE LA PAIX;;75002;PARIS;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+SOC006;ENERGIE VERTE;73731976863359;FR;IS-DC;SAS;10;;RUE DE LA PAIX;;75002;PARIS;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+SOC007;DISTRIB RAPIDE;38614083160089;FR;IS-DC;SAS;10;;RUE DE LA PAIX;;75002;PARIS;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+SOC008;CONSEIL PLUS;69934673653265;FR;IS-DC;SAS;10;;RUE DE LA PAIX;;75002;PARIS;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+SOC009;INDUSTRIES REUNIES;80861793754183;FR;IS-DC;SAS;10;;RUE DE LA PAIX;;75002;PARIS;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+SOC010;SERVICES CENTRAUX;82002087233554;FR;IS-DC;SAS;10;;RUE DE LA PAIX;;75002;PARIS;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+SOC011;ALPHA CONSEIL;25137790443510;FR;IS-DC;SAS;10;;RUE DE LA PAIX;;75002;PARIS;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+SOC012;BETA LOGISTIQUE;29221219510723;FR;IS-DC;SAS;10;;RUE DE LA PAIX;;75002;PARIS;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;

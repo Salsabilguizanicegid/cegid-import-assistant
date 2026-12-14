@@ -1,0 +1,614 @@
+{
+  "type": "SOCIETES",
+  "form_id": "#SOCIETES",
+  "label": "Sociétés (Portefeuille)",
+  "category": "Référentiel",
+  "col_count": 59,
+  "aliases": [
+    "societes",
+    "sociétés",
+    "portefeuille",
+    "companies",
+    "entités",
+    "entites"
+  ],
+  "columns": [
+    {
+      "col_index": 1,
+      "name": "Code*",
+      "type": "Texte",
+      "max_len": null,
+      "required": true,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": "Clé métier définie par le client. Si manquante : saisie manuelle (jamais générée), ou suppression de la ligne.",
+      "identifier": true
+    },
+    {
+      "col_index": 2,
+      "name": "Raison sociale",
+      "type": "Texte",
+      "max_len": null,
+      "required": true,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 3,
+      "name": "SIRET*",
+      "type": "SIRET",
+      "max_len": null,
+      "required": true,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": "14 chiffres, contrôle de Luhn ; espaces normalisés."
+    },
+    {
+      "col_index": 4,
+      "name": "Pays*",
+      "type": "Texte",
+      "max_len": null,
+      "required": true,
+      "is_code": true,
+      "ref_table": "pays_iso",
+      "remarques": "Code pays ISO (FR, DE, …)."
+    },
+    {
+      "col_index": 5,
+      "name": "Référentiel*",
+      "type": "Texte",
+      "max_len": null,
+      "required": true,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": "Codes séparés par des virgules (ex. IS-DC,CVAE)."
+    },
+    {
+      "col_index": 6,
+      "name": "Forme juridique",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 7,
+      "name": "Adresse-n",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 8,
+      "name": "Adresse-type",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 9,
+      "name": "Adresse-rue",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 10,
+      "name": "Adresse-ruecomp",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 11,
+      "name": "Adresse-code postal",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 12,
+      "name": "Adresse-ville",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 13,
+      "name": "Adresse Ets-n",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 14,
+      "name": "Adresse Ets-type",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 15,
+      "name": "Adresse Ets-rue",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 16,
+      "name": "Adresse Ets-ruecomp",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 17,
+      "name": "Adresse Ets-code postal",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 18,
+      "name": "Adresse Ets-ville",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 19,
+      "name": "APE",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": "Obligatoire et validé (NAF) uniquement si « TVA-AU » figure dans Référentiel* sur la même ligne.",
+      "conditional_code": {
+        "ref_table": "naf_ape",
+        "trigger_col": "Référentiel*",
+        "trigger_value": "TVA-AU"
+      }
+    },
+    {
+      "col_index": 20,
+      "name": "Activité principale",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 21,
+      "name": "email",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 22,
+      "name": "Pôle",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 23,
+      "name": "Sous-pôle",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 24,
+      "name": "Division",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 25,
+      "name": "Branche",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 26,
+      "name": "Activité",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 27,
+      "name": "Devise",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 28,
+      "name": "Consolidée",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 29,
+      "name": "DGE",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 30,
+      "name": "Métier",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 31,
+      "name": "Région",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 32,
+      "name": "Zone",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 33,
+      "name": "Enseigne",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 34,
+      "name": "Caisse",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 35,
+      "name": "Adresse SIE-nom",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 36,
+      "name": "Adresse SIE-n",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 37,
+      "name": "Adresse SIE-type",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 38,
+      "name": "Adresse SIE-rue",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 39,
+      "name": "Adresse SIE-ruecomp",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 40,
+      "name": "Adresse SIE-code postal",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 41,
+      "name": "Adresse SIE-ville",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 42,
+      "name": "Ancienne adresse-n",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 43,
+      "name": "Ancienne adresse-type",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 44,
+      "name": "Ancienne adresse-rue",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 45,
+      "name": "Ancienne adresse-ruecomp",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 46,
+      "name": "Ancienne adresse-code postal",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 47,
+      "name": "Ancienne adresse-ville",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 48,
+      "name": "ROF-BA",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 49,
+      "name": "ROF-BIC",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 50,
+      "name": "ROF-BNC",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 51,
+      "name": "ROF-CVAE",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 52,
+      "name": "ROF-IS",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 53,
+      "name": "ROF-RCM",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 54,
+      "name": "ROF-RF",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 55,
+      "name": "ROF-TS",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 56,
+      "name": "ROF-TVA",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 57,
+      "name": "ROF-TGAP",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 58,
+      "name": "TVA-Intracom",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    },
+    {
+      "col_index": 59,
+      "name": "TVA-Périodicité",
+      "type": "Texte",
+      "max_len": null,
+      "required": false,
+      "is_code": false,
+      "ref_table": null,
+      "remarques": null
+    }
+  ],
+  "db_key": "SIRET*"
+}

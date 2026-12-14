@@ -1,0 +1,23 @@
+﻿#SOCIETES;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+Nom de la société;Code*;SIRET*;Pays*;Référentiel*;Forme jur.;Adresse-n;Adresse-type;Adresse-rue;Adresse-ruecomp;Adresse-code postal;Adresse-ville;Adresse Ets-n;Adresse Ets-type;Adresse Ets-rue;Adresse Ets-ruecomp;Adresse Ets-code postal;Adresse Ets-ville;APE;Activité principale;email;Pôle;Sous-pôle;Division;Branche;Activité;Devise;Consolidée;DGE;Métier;Région;Zone;Enseigne;Caisse;Adresse SIE-nom;Adresse SIE-n;Adresse SIE-type;Adresse SIE-rue;Adresse SIE-ruecomp;Adresse SIE-code postal;Adresse SIE-ville;Ancienne adresse-n;Ancienne adresse-type;Ancienne adresse-rue;Ancienne adresse-ruecomp;Ancienne adresse-code postal;Ancienne adresse-ville;ROF-BA;ROF-BIC;ROF-BNC;ROF-CVAE;ROF-IS;ROF-RCM;ROF-RF;ROF-TS;ROF-TVA;ROF-TGAP;TVA-Intracom;TVA-Périodicité
+GROUPE MERIDIEN;SOC001;15123456701153;FR;IS-DC,TVA-AU;SA;12;;RUE DE RIVOLI;;75001;PARIS;;;;;;;6201Z;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+FINANCES DU NORD;SOC002;97309114170755;FR;IS-DC;SARL;27;;RUE DE LA PAIX;;75002;PARIS;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+LOGISTIQUE EXPRESS;SOC013;33120456789012;FR;IS-DC,TVA-AU;SARL;22;;RUE DE VAUGIRARD;;75015;PARIS;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+CAPITAL FRANCE;SOC015;77880912345678;FR;IS-DC,TVA-AU;SA;48;;AVENUE MONTAIGNE;;75008;PARIS;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+ATELIER DURAND;SOC014;40012345678905;FR;IS-DC;EI;7;;RUE NEUVE;;93200;SAINT-DENIS;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+DELTA FORMATION;SOC020;50912345678903;FR;IS-DC;SARL;15;;RUE DE LA GARE;;94000;CRETEIL;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+IMMO DU SUD;SOC004;29405576169872;FR;IS-DC;SNC;112;;COURS MIRABEAU;;13100;AIX-EN-PROVENCE;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+NORD NEGOCE;SOC016;59001234567897;FR;IS-DC;SARL;3;;RUE NATIONALE;;59000;LILLE;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+SUD IMMO;SOC017;13000456789010;FR;IS-DC;SCI;9;;LA CANEBIERE;;13001;MARSEILLE;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+TECH AVENIR;SOC003;404 833 048 00022;FR;IS-DC,TVA-AU;SASU;59;;AVENUE DU GENERAL;;92100;BOULOGNE;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+PARIS CONSEIL;SOC018;732 829 320 00074;FR;IS-DC,TVA-AU;SAS;100;;RUE DE RIVOLI;;75001;PARIS;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+SERVICES CENTRAUX;SOC009;31003456789012;FR;IS-DC,TVA-AU;SA;3;;ALLEES JEAN JAURES;;31000;TOULOUSE;;;;;;;62.01Z;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+DISTRIB RAPIDE;SOC006;09320819672737;FRANCE;IS-DC;SA;10;;RUE DE LA REPUBLIQUE;;69002;LYON;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+CONSEIL PLUS;SOC007;17784864887666;FR;TVA-AU;SARL;5;;PLACE BELLECOUR;;69002;LYON;;;;;;;9999Z;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+ENERGIE VERTE;SOC005;N/A;FR;IS-DC;SAS;104;;RUE GARIBALDI;;69003;LYON;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+INDUSTRIES REUNIES;SOC008;44002978753411;FR;IS-DC;SAS;8;;RUE DU COMMERCE;;33000;BORDEAUX;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+HOLDING ATLAS;;26714751362704;FR;IS-DC;SA;14;;RUE LAFAYETTE;;75009;PARIS;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+OMEGA SYSTEMS;SOC019;;FR;IS-DC;SAS;2;;RUE DE LA BOURSE;;75002;PARIS;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+MEDITEX GMBH;SOC011;;ALLEMAGNE;IS-DC;GmbH;5;;MUSTERSTRASSE;;10115;BERLIN;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+IBERDATA SL;SOC012;;ESPAGNE;IS-DC;SL;3;;CALLE MAYOR;;28013;MADRID;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+TOTAL;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;

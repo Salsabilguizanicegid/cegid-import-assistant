@@ -1,0 +1,29 @@
+# ===== SECRETS — ne JAMAIS committer =====
+.env
+**/.env
+*.key
+
+# ===== Environnements Python =====
+.venv/
+**/.venv/
+venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+**/.pytest_cache/
+
+# ===== Paquets d'install hors-ligne (volumineux, régénérables) =====
+wheels/
+**/wheels/
+
+# ===== Fichiers système / éditeur =====
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ===== Divers =====
+*.log
+simulated_errors.xlsx

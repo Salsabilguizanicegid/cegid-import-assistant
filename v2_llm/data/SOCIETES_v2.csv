@@ -1,0 +1,15 @@
+﻿#SOCIETES;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+Nom de la société;Code*;SIRET*;Pays*;Référentiel*;Forme jur.;Adresse-n;Adresse-type;Adresse-rue;Adresse-ruecomp;Adresse-code postal;Adresse-ville;Adresse Ets-n;Adresse Ets-type;Adresse Ets-rue;Adresse Ets-ruecomp;Adresse Ets-code postal;Adresse Ets-ville;APE;Activité principale;email;Pôle;Sous-pôle;Division;Branche;Activité;Devise;Consolidée;DGE;Métier;Région;Zone;Enseigne;Caisse;Adresse SIE-nom;Adresse SIE-n;Adresse SIE-type;Adresse SIE-rue;Adresse SIE-ruecomp;Adresse SIE-code postal;Adresse SIE-ville;Ancienne adresse-n;Ancienne adresse-type;Ancienne adresse-rue;Ancienne adresse-ruecomp;Ancienne adresse-code postal;Ancienne adresse-ville;ROF-BA;ROF-BIC;ROF-BNC;ROF-CVAE;ROF-IS;ROF-RCM;ROF-RF;ROF-TS;ROF-TVA;ROF-TGAP;TVA-Intracom;TVA-Périodicité
+HOLDING ATLAS;SOC001;62096654287070;FR;IS-DC;SAS;10;;RUE DE LA PAIX;;75002;PARIS;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+GROUPE MERIDIEN;SOC002;22971028225122;FR;IS-DC;SAS;10;;RUE DE LA PAIX;;75002;PARIS;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+FINANCES DU NORD;SOC003;39370450528551;FR;IS-DC;SAS;10;;RUE DE LA PAIX;;75002;PARIS;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+TECH AVENIR;SOC004;96654259874716;FR;IS-DC;SAS;10;;RUE DE LA PAIX;;75002;LYON;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+IMMO DU SUD;SOC005;74292474116674;FRANCE;IS-DC;SAS;10;;RUE DE LA PAIX;;75002;LYON;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+ENERGIE VERTE;SOC006;737 319 768 63359;FR;IS-DC;SAS;10;;RUE DE LA PAIX;;75002;LYON;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+DISTRIB RAPIDE;SOC007;38614083160089;FR;IS-DC;SAS;10;;RUE DE LA PAIX;;75002;LYON;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+NOUVELLE ALPHA;SOC101;46382389762715;ALLEMAGNE;IS-DC;SAS;10;;RUE DE LA PAIX;;75002;BORDEAUX;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+NOUVELLE BETA;SOC102;13486046962425;FR;TVA-AU;SAS;10;;RUE DE LA PAIX;;75002;BORDEAUX;;;;;;;9999Z;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+NOUVELLE GAMMA;SOC103;070 57862225631;FR;IS-DC;SAS;10;;RUE DE LA PAIX;;75002;BORDEAUX;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+NOUVELLE DELTA;;35714833440279;FR;IS-DC;SAS;10;;RUE DE LA PAIX;;75002;BORDEAUX;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+NOUVELLE OMEGA;SOC105;17625112133298;FR;IS-DC;SAS;10;;RUE DE LA PAIX;;75002;BORDEAUX;;;;;;;;;;;;;;;EUR;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+TOTAL (14 sociétés);;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;

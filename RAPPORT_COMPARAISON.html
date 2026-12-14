@@ -1,0 +1,94 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rapport de comparaison — règles vs LLM</title>
+<style>
+ :root{--bg:#f6f8fc;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--accent:#2563eb;--v1:#16a34a;--v2:#7c3aed}
+ *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);
+   font:15px/1.55 -apple-system,Segoe UI,Roboto,sans-serif;padding:30px}
+ .wrap{max-width:1080px;margin:0 auto}
+ h1{font-size:26px;margin:0 0 4px} .sub{color:var(--mut);margin:0 0 24px}
+ .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:13px;margin-bottom:26px}
+ .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px}
+ .card .k{color:var(--mut);font-size:12.5px} .card .v{font-size:23px;font-weight:700;margin-top:4px}
+ h2{font-size:18px;margin:30px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+ table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);
+   border-radius:14px;overflow:hidden;font-size:13.5px}
+ th,td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+ th{background:#f1f5f9;color:var(--mut);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em}
+ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap} td.f{font-weight:600}
+ tr.tot td{background:#0f172a;color:#fff;font-weight:700}
+ td.dim{font-weight:600;width:24%}
+ .q th:nth-child(2){color:var(--v1)} .q th:nth-child(3){color:var(--v2)}
+ .note{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:13px 16px;margin:18px 0;color:#92400e;font-size:13.5px}
+ .verdict{background:#eef2ff;border:1px solid #c7d2fe;border-radius:12px;padding:16px 18px;margin:18px 0}
+ .verdict b{color:var(--accent)}
+ .foot{color:var(--mut);font-size:12px;margin-top:30px;border-top:1px solid var(--line);padding-top:12px}
+ .leg{font-size:12px;color:var(--mut);margin-top:6px}
+</style></head><body><div class="wrap">
+ <h1>Rapport de comparaison — moteur de <span style="color:var(--v1)">règles</span> vs moteur <span style="color:var(--v2)">LLM</span></h1>
+ <p class="sub">Assistant d'import Cegid · 5 fichiers de test · 2026-11-17 17:52 · modèle v2 : <b>gpt-5-mini</b></p>
+
+ <div class="cards">
+  <div class="card"><div class="k">Temps total — règles <i>(mesuré)</i></div><div class="v" style="color:var(--v1)">5.0 ms</div></div>
+  <div class="card"><div class="k">Temps par fichier — LLM <i>(estimé)</i></div><div class="v" style="color:var(--v2)">3–8 s</div></div>
+  <div class="card"><div class="k">Coût règles</div><div class="v" style="color:var(--v1)">0 $</div></div>
+  <div class="card"><div class="k">Coût LLM — 5 fichiers <i>(estimé)</i></div><div class="v" style="color:var(--v2)">$0.029</div></div>
+  <div class="card"><div class="k">Tokens entrée <i>(estimé)</i></div><div class="v">64,520</div></div>
+  <div class="card"><div class="k">Exactitude</div><div class="v" style="font-size:18px">déterministe<br>vs probabiliste</div></div>
+ </div>
+
+ <h2>1 · Temps &amp; coût par fichier</h2>
+ <table><thead><tr>
+   <th>Fichier</th><th>Lignes</th><th>Anomalies</th><th>Temps règles</th><th>Temps LLM</th>
+   <th>Tokens entrée</th><th>Tokens sortie</th><th>Coût LLM</th>
+ </tr></thead><tbody>
+  <tr>
+      <td class="f">SOCIETES_complexe.csv</td><td class="n">31</td><td class="n">12</td>
+      <td class="n">0.001s</td><td class="n">≈ 3–8 s</td>
+      <td class="n">12,351</td><td class="n">565</td>
+      <td class="n">$0.0042</td></tr><tr>
+      <td class="f">SOCIETES_correct.csv</td><td class="n">30</td><td class="n">0</td>
+      <td class="n">0.001s</td><td class="n">≈ 3–8 s</td>
+      <td class="n">12,098</td><td class="n">25</td>
+      <td class="n">$0.0031</td></tr><tr>
+      <td class="f">SOCIETES_Valid.csv</td><td class="n">3</td><td class="n">0</td>
+      <td class="n">0.000s</td><td class="n">≈ 3–8 s</td>
+      <td class="n">3,236</td><td class="n">25</td>
+      <td class="n">$0.0009</td></tr><tr>
+      <td class="f">2069RCI-IV_complexe.csv</td><td class="n">51</td><td class="n">246</td>
+      <td class="n">0.002s</td><td class="n">≈ 3–8 s</td>
+      <td class="n">19,021</td><td class="n">6,000 <span title="sortie plafonnée à 6000 tokens" style="color:#dc2626">▲</span></td>
+      <td class="n">$0.0168</td></tr><tr>
+      <td class="f">2069RCI-IV_correct.csv</td><td class="n">50</td><td class="n">0</td>
+      <td class="n">0.001s</td><td class="n">≈ 3–8 s</td>
+      <td class="n">17,814</td><td class="n">25</td>
+      <td class="n">$0.0045</td></tr>
+  <tr class="tot"><td>TOTAL</td><td class="n">—</td><td class="n">—</td>
+    <td class="n">5.0 ms</td><td class="n">—</td>
+    <td class="n">64,520</td><td class="n">6,640</td><td class="n">$0.029</td></tr>
+ </tbody></table>
+ <p class="leg">▲ = la sortie dépasserait le plafond de 6,000 tokens (trop d'anomalies pour un seul appel).
+   Temps règles = <b>mesuré</b>. Temps LLM = <b>estimé</b> (Azure injoignable depuis l'environnement de build) → mesure réelle via le banc.
+   Tokens/coût = <b>estimés</b> à partir de la taille réelle des prompts (≈ caractères/4) au tarif $0.25/1M entrée, $2.0/1M sortie.</p>
+
+ <div class="note"><b>Observation coût.</b> Les prompts pèsent lourd (≈ 48–76k caractères) car ils
+  embarquent les tables de référence (ex. <code>pays_iso</code> : 244 codes) et les faits
+  déterministes pré-calculés. C'est le poste de coût principal du moteur LLM, indépendamment du nombre d'anomalies.</div>
+
+ <h2>2 · Comparaison qualitative</h2>
+ <table class="q"><thead><tr><th>Critère</th><th>v1 — Règles</th><th>v2 — LLM</th></tr></thead>
+  <tbody><tr><td class="dim">Exactitude des contrôles</td><td>Déterministe et exacte (Luhn, appartenance table, formats). Toujours le même résultat.</td><td>Probabiliste. Même avec les faits pré-calculés, risque résiduel d&#x27;oubli/invention.</td></tr><tr><td class="dim">Clé de Luhn / checksum</td><td>Calcul parfait et instantané.</td><td>Incapable de la calculer seul — doit être fournie par du Python (grounding).</td></tr><tr><td class="dim">Temps par fichier</td><td>≈ 1–2 ms (quasi nul).</td><td>Secondes (latence réseau + modèle).</td></tr><tr><td class="dim">Coût</td><td>0 token, 0 €.</td><td>Tokens à chaque appel (~64,520 entrée pour 5 fichiers).</td></tr><tr><td class="dim">Déterminisme / reproductibilité</td><td>Identique à chaque exécution.</td><td>Peut varier d&#x27;un appel à l&#x27;autre (même à température basse).</td></tr><tr><td class="dim">Passage à l&#x27;échelle (gros fichiers)</td><td>Linéaire, sans limite pratique.</td><td>Sortie plafonnée : un fichier à 246 anomalies dépasse le budget de tokens.</td></tr><tr><td class="dim">Souplesse / cas non prévus</td><td>Rigide : ne gère que les règles codées.</td><td>Fort : comprend un libellé inattendu, explique en langage naturel.</td></tr><tr><td class="dim">Explications à l&#x27;utilisateur</td><td>Messages fixes, pré-écrits.</td><td>Explications contextuelles et pédagogiques générées à la volée.</td></tr><tr><td class="dim">Maintenance</td><td>Modifier une règle = modifier du code.</td><td>Ajuster le prompt ; mais comportement moins prévisible à valider.</td></tr><tr><td class="dim">Dépendances</td><td>Aucune externe. Fonctionne hors-ligne.</td><td>Dépend d&#x27;Azure OpenAI (clé, réseau, quota, disponibilité).</td></tr></tbody></table>
+
+ <h2>3 · Synthèse</h2>
+ <div class="verdict">
+  <p>Sur ce POC, le moteur de <b>règles</b> domine nettement sur <b>l'exactitude, le temps et le coût</b> :
+  il est déterministe, instantané (~1 ms) et gratuit. Le moteur <b>LLM</b> n'apporte pas de gain sur les
+  contrôles structurés — il doit même s'appuyer sur du Python pour les calculs qu'il ne sait pas faire (Luhn, appartenance table).</p>
+  <p>La vraie valeur du LLM est <b>ailleurs</b> : comprendre des cas non prévus, dialoguer, et <b>expliquer</b> les
+  erreurs en langage naturel. La piste la plus rentable est donc <b>hybride</b> : les règles valident et corrigent,
+  le LLM sert d'interface de compréhension et d'explication.</p>
+ </div>
+
+ <p class="foot">Méthodo : v1 exécutée réellement dans ce rapport ; v2 — tokens/coût estimés à partir des prompts réels,
+  temps à mesurer via <code>bench/bench.py</code> (appels Azure réels sur ta machine). Ajuste le tarif dans <code>bench.py</code>.</p>
+</div></body></html>

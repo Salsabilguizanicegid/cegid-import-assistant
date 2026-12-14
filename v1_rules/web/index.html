@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+  Cegid Entreprise — Assistant d'import  ·  interface web (page unique)
+  ============================================================================
+  Fichier autonome, organisé en trois parties dans cet ordre :
+    1. la feuille de style (balise style) : tout le design ; les couleurs,
+       polices, rayons et ombres sont centralisés dans les "design tokens"
+       du bloc :root ci-dessous — les modifier suffit à changer tout l'écran.
+    2. le balisage (balise body)          : la structure HTML de l'écran.
+    3. le script (balise script)          : la logique (dialogue avec
+       l'assistant, appels au serveur REST).
+
+  Remarque : le script s'appuie sur certains identifiants (#id) et sur des
+  classes "d'état" ajoutées/retirées dynamiquement (ex. .locked, .ready,
+  .done, .cell-err, .cell-warn). On peut restyler librement, mais mieux vaut
+  ne pas renommer ces identifiants pour ne pas casser le fonctionnement.
+  ============================================================================
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cegid Entreprise — Assistant d'import</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ---- DESIGN TOKENS — variables centrales de personnalisation ------------
+     Modifier ces variables change toute l'identité visuelle de l'écran :
+       --navy*   : bleu foncé (barre du haut, textes forts, pastilles)
+       --gold*   : couleur d'accent / primaire (boutons, liens, focus)
+       --ink/slate/soft/faint : niveaux de gris du texte
+       --line*   : bordures ;  --paper/panel/bot : fonds
+       --ok / --warn / --err (+ -bg/-ink/-cell) : états valide / avertissement / erreur
+       --sh1..3  : ombres ;  --r/r2/r3 : rayons d'angle
+       --sans/--mono : polices (chargées via Google Fonts dans le head)        */
+  :root{
+    --navy:#0B1130; --navy-2:#0E1640; --navy-3:#1A2760;
+    --gold:#0046FE; --gold-2:#0033C4; --gold-soft:#EAF0FF;
+    --ink:#162032; --slate:#586475; --soft:#8B95A4; --faint:#B4BBC6;
+    --line:#E7EAF1; --line-2:#F0F2F7;
+    --paper:#F6F6F3; --panel:#FFFFFF; --bot:#F2F5FA;
+    --ok:#0E9D6B; --ok-bg:#E9F7F0; --ok-ink:#0A6646;
+    --warn:#C2740B; --warn-bg:#FBF0DA; --warn-ink:#8A4E06; --warn-cell:#FBEFD4;
+    --err:#E11D48; --err-bg:#FDECEF; --err-ink:#A5123C; --err-cell:#FCE3E9;
+    --sh1:0 1px 2px rgba(16,30,55,.05);
+    --sh2:0 6px 20px rgba(16,30,55,.07);
+    --sh3:0 18px 42px rgba(16,30,55,.13);
+    --r:18px; --r2:13px; --r3:10px;
+    --sans:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    --mono:'DM Mono','SF Mono',ui-monospace,monospace;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:var(--sans);color:var(--ink);height:100vh;overflow:hidden;
+    display:flex;flex-direction:column;-webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(1200px 600px at 78% -10%, #FFF 0%, rgba(255,255,255,0) 60%),
+      radial-gradient(900px 500px at -5% 110%, #EAF1FF 0%, rgba(234,241,255,0) 55%),
+      var(--paper);}
+
+  /* ── Topbar ── */
+  .topbar{height:60px;flex:none;background:linear-gradient(180deg,#0C2241,#0A1B34);
+    display:flex;align-items:center;gap:20px;padding:0 24px;color:#fff;
+    box-shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 6px 24px rgba(8,18,36,.28)}
+  .logo{display:flex;align-items:center;gap:11px;font-weight:700;letter-spacing:-.3px;font-size:15.5px}
+  .logo .mark{width:30px;height:30px;border-radius:9px;
+    background:linear-gradient(145deg,#3D6BFF,#0046FE);display:grid;place-items:center;
+    color:#fff;font-weight:700;font-size:16px;box-shadow:0 2px 8px rgba(0,70,254,.4)}
+  .nav{display:flex;gap:2px;margin-left:10px}
+  .nav a{font-size:13px;color:rgba(255,255,255,.6);text-decoration:none;padding:8px 13px;
+    border-radius:9px;transition:.15s;font-weight:500}
+  .nav a:hover{color:#fff;background:rgba(255,255,255,.07)}
+  .nav a.active{color:#fff;background:linear-gradient(145deg,#3D6BFF,#0046FE);font-weight:600;
+    box-shadow:0 2px 10px rgba(0,70,254,.35)}
+  .top-status{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12.5px;
+    color:rgba(255,255,255,.7);background:rgba(255,255,255,.06);padding:7px 13px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.08)}
+  .dot{width:7px;height:7px;border-radius:50%;background:#3FCB8A;box-shadow:0 0 0 3px rgba(63,203,138,.18)}
+  .dot.off{background:#E0664B;box-shadow:0 0 0 3px rgba(224,102,75,.18)}
+
+  /* ── Split layout ── */
+  .stage{flex:1;display:grid;grid-template-columns:1fr 452px;min-height:0}
+  @media(max-width:900px){.stage{grid-template-columns:1fr}}
+
+  /* ── Left canvas ── */
+  .canvas{padding:30px 36px;overflow:auto;position:relative}
+  .eyebrow{font:500 11px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;
+    color:var(--gold-2);margin-bottom:10px}
+
+  .welcome{height:100%;display:flex;flex-direction:column;justify-content:center;
+    align-items:flex-start;max-width:560px}
+  .welcome h1{font-size:25px;font-weight:700;letter-spacing:-.6px;line-height:1.12;color:var(--navy)}
+  .welcome .sub{color:var(--slate);font-size:13.5px;margin-top:11px;line-height:1.6;max-width:430px}
+  .metrics{display:flex;gap:14px;margin-top:34px;width:100%}
+  .metric{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:var(--r2);
+    padding:18px 18px 16px;box-shadow:var(--sh1);position:relative;overflow:hidden}
+  .metric::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;
+    background:linear-gradient(90deg,var(--gold),var(--gold-2))}
+  .metric .n{font:700 28px/1 var(--sans);letter-spacing:-.6px;color:var(--navy)}
+  .metric .n small{font-size:15px;color:var(--soft);font-weight:600;letter-spacing:0}
+  .metric .l{font-size:12px;color:var(--slate);margin-top:7px;line-height:1.4}
+  .metric .bar{height:5px;border-radius:3px;background:var(--line-2);margin-top:13px;overflow:hidden}
+  .metric .bar i{display:block;height:100%;width:0;border-radius:3px;
+    background:linear-gradient(90deg,var(--gold),var(--gold-2));transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+
+  /* template document */
+  .tpl-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:16px}
+  .tpl-head h1{font-size:25px;font-weight:700;letter-spacing:-.6px;color:var(--navy);line-height:1.15}
+  .tpl-head .sub{color:var(--slate);font-size:13.5px;margin-top:6px}
+  .tpl-head .sub b{color:var(--ink);font-weight:600}
+  .pill{font:500 11.5px/1 var(--mono);color:#fff;padding:8px 13px;border-radius:999px;
+    letter-spacing:.03em;background:linear-gradient(145deg,#171F3E,#0B1130);
+    box-shadow:0 4px 12px rgba(11,30,59,.22);white-space:nowrap}
+  .tpl-actions{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+  #db-toggle{white-space:nowrap}
+  .tbl-wrap{border:1px solid var(--line);border-radius:var(--r2);overflow:auto;background:var(--panel);
+    box-shadow:var(--sh2);max-height:64vh}
+  table{border-collapse:separate;border-spacing:0;width:100%;font-size:12.5px}
+  thead th{position:sticky;top:0;z-index:2;background:linear-gradient(180deg,#FAFAF7,#F4F4EF);
+    text-align:left;font-weight:600;padding:12px 14px;border-bottom:1px solid var(--line);
+    white-space:nowrap;font-size:12.5px;color:var(--ink);vertical-align:top}
+  thead th .ix{display:inline-block;min-width:18px;font:500 10px/1 var(--mono);color:var(--faint);margin-right:8px}
+  thead th .req{color:var(--gold-2);margin-left:4px;font-weight:700}
+  thead th .colmeta{display:block;font:400 10px/1.3 var(--mono);color:var(--soft);margin-top:5px;
+    font-style:normal;letter-spacing:.01em}
+  tbody td.dbts{font:500 11.5px/1 var(--mono);color:var(--gold-2)}
+  #db-back{cursor:pointer}
+  tbody td{padding:10px 14px;border-bottom:1px solid var(--line-2);color:var(--slate);
+    white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr{transition:background .12s}
+  tbody tr:nth-child(even){background:#FCFCFA}
+  tbody tr:hover{background:var(--gold-soft)}
+  tbody td:first-child{font-family:var(--mono);color:var(--ink);font-weight:500}
+  .empty-row td{color:var(--faint);font-style:italic;text-align:center;padding:34px 14px;background:#fff!important}
+  .reveal{animation:rise .45s cubic-bezier(.2,.7,.3,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* ── Right chat ── */
+  .chat{background:var(--panel);display:flex;flex-direction:column;min-height:0;
+    border-left:1px solid var(--line);box-shadow:-8px 0 30px rgba(16,30,55,.04)}
+  .chat-head{flex:none;padding:18px 22px 16px;border-bottom:1px solid var(--line-2)}
+  .chat-head .t{font-weight:700;font-size:15.5px;display:flex;align-items:center;gap:10px;color:var(--navy)}
+  .chat-head .t .ai{width:26px;height:26px;border-radius:8px;
+    background:linear-gradient(145deg,#171F3E,#0B1130);color:var(--gold);
+    display:grid;place-items:center;font-size:11px;font-weight:700;letter-spacing:.02em}
+  .chat-head .t .live{margin-left:auto;font:500 10.5px/1 var(--mono);color:var(--ok);
+    text-transform:uppercase;letter-spacing:.08em;display:flex;align-items:center;gap:6px}
+  .chat-head .t .live::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--ok)}
+
+  /* stepper */
+  .steps{display:flex;margin-top:18px}
+  .step{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;position:relative}
+  .step:not(:last-child)::after{content:'';position:absolute;top:11px;left:calc(50% + 15px);
+    right:calc(-50% + 15px);height:2px;background:var(--line);transition:background .35s}
+  .step.done:not(:last-child)::after{background:var(--ok)}
+  .step .dot{width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--line);
+    display:grid;place-items:center;font:600 10px/1 var(--mono);color:var(--faint);
+    transition:.3s;position:relative;z-index:1}
+  .step .nm{font:500 10px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;
+    color:var(--faint);transition:.3s}
+  .step.cur .dot{border-color:var(--gold);color:var(--gold-2);background:var(--gold-soft);
+    box-shadow:0 0 0 4px rgba(0,70,254,.16)}
+  .step.cur .nm{color:var(--gold-2)}
+  .step.done .dot{background:var(--ok);border-color:var(--ok);color:transparent}
+  .step.done .dot::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;
+    color:#fff;font-size:11px;font-weight:700}
+  .step.done .nm{color:var(--ok-ink)}
+
+  .msgs{flex:1;overflow:auto;padding:20px 20px 8px;display:flex;flex-direction:column;gap:14px;
+    scroll-behavior:smooth}
+  .row{display:flex;gap:10px;max-width:100%}
+  .row.me{flex-direction:row-reverse}
+  .av{width:28px;height:28px;border-radius:8px;flex:none;display:grid;place-items:center;
+    font-size:11px;font-weight:700;margin-top:2px}
+  .av.bot{background:linear-gradient(145deg,#171F3E,#0B1130);color:var(--gold)}
+  .av.me{background:linear-gradient(145deg,#3D6BFF,#0046FE);color:#fff}
+  .bub{padding:11px 14px;border-radius:15px;font-size:13.5px;line-height:1.55;max-width:312px;
+    animation:pop .32s cubic-bezier(.2,.7,.3,1) both;box-shadow:var(--sh1)}
+  .bub:has(.chips){max-width:352px}
+  .bub.bot{background:var(--bot);border-top-left-radius:5px;color:var(--ink)}
+  .bub.me{background:linear-gradient(145deg,#171F3E,#0B1130);color:#fff;border-top-right-radius:5px}
+  @keyframes pop{from{opacity:0;transform:translateY(6px) scale(.99)}to{opacity:1;transform:none}}
+  .bub b{font-weight:600} .bub.me b{color:#fff}
+  .bub .mono{font-family:var(--mono);font-size:12.5px;background:rgba(11,30,59,.06);
+    padding:1px 6px;border-radius:5px}
+  .bub.me .mono{background:rgba(255,255,255,.14);color:#fff}
+  .bub .muted{color:var(--soft)}
+  .bub .time{display:block;font-size:10px;color:var(--soft);margin-top:5px}
+  .bub.me .time{color:rgba(255,255,255,.55)}
+
+  /* success card */
+  .bub.sys{background:linear-gradient(180deg,#ECF8F1,#E4F4EC);color:var(--ok-ink);
+    border:1px solid #BFE7D2;border-radius:13px;font-size:13px;padding:13px 15px}
+  .bub.sys b{color:#085437}
+
+  /* issue cards */
+  .issues{margin-top:10px;display:flex;flex-direction:column;gap:9px}
+  .iss{background:#fff;border:1px solid var(--line);border-left:3px solid var(--err);
+    border-radius:10px;padding:9px 12px;font-size:12.5px;line-height:1.5;box-shadow:var(--sh1)}
+  .iss .ik{display:block;font:600 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;
+    color:var(--err-ink);margin-bottom:6px}
+  .iss .mono{font-family:var(--mono);background:var(--err-bg);color:var(--err-ink);
+    padding:1px 6px;border-radius:5px;font-size:11.5px}
+
+  /* chips */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+  .chip{font-size:12.5px;padding:8px 13px;border-radius:11px;border:1px solid var(--line);
+    background:#fff;cursor:pointer;transition:.15s;font-family:var(--sans);color:var(--ink);
+    display:inline-flex;align-items:center;gap:8px;box-shadow:var(--sh1)}
+  .chip:hover{border-color:var(--navy);background:var(--navy);color:#fff;transform:translateY(-1px);
+    box-shadow:var(--sh2)}
+  .chip .code{font-family:var(--mono);font-size:11.5px;white-space:nowrap;color:var(--gold-2);font-weight:500}
+  .chip:hover .code{color:var(--gold)}
+  .chip .sc{font:500 10px/1 var(--mono);color:var(--faint);margin-left:2px}
+  .chip:hover .sc{color:rgba(255,255,255,.65)}
+
+  /* action button */
+  .action{margin-top:12px;border:0;background:linear-gradient(145deg,#3D6BFF,#0046FE);color:#fff;
+    font-family:var(--sans);font-weight:700;font-size:13.5px;padding:11px 20px;border-radius:11px;
+    cursor:pointer;transition:.16s;box-shadow:0 4px 14px rgba(0,70,254,.35);
+    display:inline-flex;align-items:center;gap:8px}
+  .action::before{content:'✓';font-size:12px;font-weight:700}
+  .action:hover{transform:translateY(-1px);box-shadow:0 7px 20px rgba(0,70,254,.45)}
+  .action:disabled{opacity:.45;cursor:default;box-shadow:none;transform:none}
+  .actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+  .actions .action{margin-top:12px}
+  .action.ghost{background:#fff;border:1px solid var(--line);color:var(--slate);box-shadow:none;font-weight:600}
+  .action.ghost::before{content:'✎'}
+  .action.ghost:hover{background:#F3F4F7;color:var(--ink);transform:translateY(-1px);box-shadow:0 3px 10px rgba(11,30,59,.08)}
+  .mapgroup{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .chip.locked{opacity:.4;cursor:not-allowed;filter:grayscale(.3)}
+
+  /* typing */
+  .typing{display:flex;gap:4px;padding:13px 15px;background:var(--bot);border-radius:15px;
+    border-top-left-radius:5px;width:fit-content;box-shadow:var(--sh1)}
+  .typing i{width:6px;height:6px;border-radius:50%;background:#9AA4B4;animation:bl 1.2s infinite}
+  .typing i:nth-child(2){animation-delay:.15s} .typing i:nth-child(3){animation-delay:.3s}
+  @keyframes bl{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+
+  /* error / warning cells in the filled table */
+  tbody td.cell-err{background:var(--err-cell);color:var(--err-ink);font-weight:600;
+    box-shadow:inset 3px 0 0 var(--err)}
+  tbody td.cell-warn{background:var(--warn-cell);color:var(--warn-ink);font-weight:500;
+    box-shadow:inset 3px 0 0 var(--warn)}
+  tbody td.editable{cursor:pointer}
+  tbody td.editable:hover{outline:2px solid var(--err);outline-offset:-2px}
+  tbody tr.row-err td:first-child{box-shadow:inset 3px 0 0 var(--err)}
+  tbody tr.row-err:hover, tbody tr.row-err{background:#FEF6F6}
+  .erk{color:var(--err)} .wak{color:var(--warn)} .okk{color:var(--ok-ink)}
+  .cellinput{width:100%;border:1px solid var(--navy);border-radius:6px;padding:4px 6px;
+    font-family:var(--mono);font-size:12px;outline:none}
+
+  /* correction cards */
+  .recap{display:flex;flex-direction:column;gap:2px;margin-top:8px;background:#fff;border:1px solid var(--line);
+    border-left:3px solid var(--ok);border-radius:11px;padding:6px 4px;box-shadow:var(--sh1)}
+    .recap-sub{margin:4px 0 0;padding-left:16px;list-style:disc}
+  .recap-sub li{font-size:11.5px;color:var(--slate);margin:2px 0;line-height:1.5}
+  .recap-it{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border-radius:8px}
+  .recap-it+.recap-it{border-top:1px solid var(--line-2)}
+  .recap-ic{font-size:15px;line-height:1.4;flex:0 0 auto}
+  .recap-tx{font-size:12.5px;line-height:1.45}
+  .recap-n{display:inline-block;min-width:20px;text-align:center;background:var(--gold-soft);color:var(--navy);
+    border:1px solid var(--gold-2);border-radius:20px;padding:0 7px;font-weight:700;font-size:11px;margin-left:4px}
+  .corr{background:#fff;border:1px solid var(--line);border-left:3px solid var(--err);
+    border-radius:11px;padding:11px 13px;margin-top:8px;box-shadow:var(--sh1);transition:.2s}
+  .corr.warn{border-left-color:var(--warn)}
+  .corr.done{border-left-color:var(--ok);background:linear-gradient(180deg,#F3FBF6,#EDF8F1);opacity:.9}
+  .corrbody{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .corrfix{border:0;background:linear-gradient(145deg,#3D6BFF,#0046FE);color:#fff;
+    font-family:var(--sans);font-weight:700;font-size:12.5px;padding:9px 15px;border-radius:10px;
+    cursor:pointer;transition:.15s;box-shadow:0 3px 12px rgba(0,70,254,.3)}
+  .corrfix:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,70,254,.42)}
+  .corrfix:disabled{opacity:.5;cursor:default;transform:none;box-shadow:none}
+  .corrdetail{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 13px;
+    font-family:var(--sans);font-size:12px;font-weight:500;color:var(--slate);cursor:pointer;transition:.15s}
+  .corrdetail:hover{background:#F3F4F7;color:var(--ink)}
+  .corrvals{display:flex;flex-direction:column;gap:9px;width:100%}
+  .corrval{display:flex;flex-direction:column;gap:6px;padding:8px 0;border-top:1px solid var(--line-2)}
+  .corrval:first-child{border-top:0;padding-top:2px}
+  .corrvallbl{font-size:12.5px}
+  .corropts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+
+  /* mapping choice cards */
+  .mapcard{background:#fff;border:1px solid var(--line);border-left:3px solid var(--gold-2);
+    border-radius:10px;padding:11px 13px;box-shadow:var(--sh1);transition:.2s;margin-top:2px}
+  .mapcard.accepted{border-left-color:var(--ok);background:linear-gradient(180deg,#F3FBF6,#EDF8F1)}
+  .mapcard.rejected{border-left-color:var(--faint);opacity:.72}
+  .mapcard .maptxt{font-size:13px;line-height:1.5}
+  .candopts{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .candbtn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 12px;
+    font-family:var(--sans);font-size:12.5px;font-weight:500;cursor:pointer;transition:.15s;
+    color:var(--ink);display:inline-flex;align-items:center;gap:7px;box-shadow:var(--sh1)}
+  .candbtn:hover{border-color:var(--navy);background:var(--navy);color:#fff;transform:translateY(-1px)}
+  .candbtn .sc{font:500 10px/1 var(--mono);color:var(--gold-2)}
+  .candbtn:hover .sc{color:var(--gold)}
+  .candbtn.reco{border-color:var(--gold-2);background:var(--gold-soft);font-weight:600}
+  .candbtn.reco:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .candbtn.none{color:var(--slate);font-style:italic}
+  .codeinp{border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-family:var(--mono);
+    font-size:13px;color:var(--ink);min-width:210px;outline:none;transition:.15s;box-shadow:var(--sh1)}
+  .codeinp:focus{border-color:var(--gold-2);box-shadow:0 0 0 3px rgba(0,70,254,.12)}
+  .inpwarn{color:var(--err-ink);font-size:11.5px;margin-top:6px;min-height:14px}
+  /* LLM assistant */
+  .ia-tag{display:inline-flex;align-items:center;gap:5px;font:600 10.5px/1 var(--sans);
+    letter-spacing:.02em;color:var(--gold-2);background:var(--gold-soft);
+    padding:4px 9px;border-radius:999px;margin-bottom:8px}
+  .suggests{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .suggest{border:1px solid var(--gold-2);background:#fff;color:var(--navy);
+    font:500 12.5px/1 var(--sans);padding:8px 13px;border-radius:999px;cursor:pointer;transition:.15s}
+  .suggest:hover{background:var(--gold);color:#fff;border-color:var(--gold);transform:translateY(-1px)}
+  .suggest::before{content:'💬';margin-right:6px;font-size:11px}
+  .bub.bot .dots{display:inline-flex;gap:4px;align-items:center;height:12px}
+  .bub.bot .dots i{width:6px;height:6px;border-radius:50%;background:var(--soft);
+    animation:iadot 1s infinite ease-in-out}
+  .bub.bot .dots i:nth-child(2){animation-delay:.15s}
+  .bub.bot .dots i:nth-child(3){animation-delay:.3s}
+  @keyframes iadot{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+  /* F8b — database selection */
+  .dbsel{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;box-shadow:var(--sh1)}
+  .dbctl{display:flex;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line-2);background:#FAFBFF}
+  .dblist{max-height:340px;overflow:auto;padding:6px}
+  .dbitem{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:9px;cursor:pointer}
+  .dbitem:hover{background:#F6F8FE}
+  .dbitem input{margin-top:3px;width:16px;height:16px;accent-color:var(--gold)}
+  .dbmeta{font-size:13px;line-height:1.5}
+  .dbbadge{display:inline-block;font:600 10px/1.6 var(--sans);padding:1px 8px;border-radius:20px;vertical-align:middle}
+  .dbbadge.okk{background:var(--ok-bg);color:var(--ok-ink)}
+  .dbbadge.wak{background:var(--warn-bg);color:var(--warn-ink)}
+  .dbbadge.muted{background:#EEF0F4;color:var(--slate)}
+  .dbkey{font-size:11px;color:var(--slate)}
+  .dbdiffs{margin-top:4px;display:flex;flex-direction:column;gap:2px}
+  .dbdiff{font-size:11.5px;color:var(--ink);background:var(--warn-bg);border-radius:6px;padding:2px 7px;width:fit-content}
+  .dbdiff .old{color:var(--err-ink);text-decoration:line-through}
+  .dbdiff .new{color:var(--ok-ink);font-weight:600}
+  .dbfoot{padding:10px 12px;border-top:1px solid var(--line-2);background:#FAFBFF}
+  .dbfoot .action{margin-top:0}
+  .candbtn.none:hover{background:#F3F4F7;color:var(--ink);border-color:var(--line)}
+  .candbtn:disabled{opacity:.5;cursor:default;transform:none;box-shadow:none}
+  .tag{font:600 11.5px/1.4 var(--sans);display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:8px}
+  .tag.ok{background:var(--ok-bg);color:var(--ok-ink)}
+  .tag.no{background:#F0F1F4;color:var(--slate)}
+
+  /* dock + composer */
+  .dock{flex:none;border-top:1px solid var(--line-2);padding:14px 18px 16px;
+    background:linear-gradient(180deg,#fff,#FCFCFA)}
+  .upload{border:1.5px dashed var(--line);border-radius:var(--r3);padding:14px;display:flex;
+    align-items:center;gap:12px;transition:.2s;margin-bottom:12px;background:#FBFBF8}
+  .upload.locked{opacity:.7;border-style:solid;background:#F3F4F7;cursor:not-allowed}
+  .upload.ready{border-color:var(--gold-2);background:linear-gradient(180deg,#FFFDF5,#FFF8E6);cursor:pointer}
+  .upload.ready:hover{background:linear-gradient(180deg,#FFFBEC,#FFF3D6);transform:translateY(-1px);
+    box-shadow:var(--sh2)}
+  .upload .ic{width:38px;height:38px;border-radius:10px;flex:none;display:grid;place-items:center;
+    background:#fff;border:1px solid var(--line);font-size:17px;transition:.2s}
+  .upload.ready .ic{background:linear-gradient(145deg,#3D6BFF,#0046FE);border-color:var(--gold-2);color:#fff}
+  .upload .x{font-size:13.5px;font-weight:600;display:block;color:var(--ink)}
+  .upload .y{font-size:11.5px;color:var(--slate);margin-top:2px;display:block}
+  .composer{display:flex;gap:10px;align-items:center}
+  .composer .field{flex:1;position:relative;display:flex;align-items:center}
+  .composer .field::before{content:'💬';position:absolute;left:13px;font-size:13px;opacity:.5}
+  .composer input{flex:1;border:1px solid var(--line);border-radius:var(--r3);padding:12px 14px 12px 36px;
+    font-family:var(--sans);font-size:13.5px;outline:none;transition:.15s;background:#fff;color:var(--ink)}
+  .composer input::placeholder{color:var(--faint)}
+  .composer input:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(11,30,59,.08)}
+  .send{width:44px;height:44px;flex:none;border:0;border-radius:var(--r3);
+    background:linear-gradient(145deg,#171F3E,#0B1130);color:var(--gold);font-size:16px;cursor:pointer;
+    transition:.15s;display:grid;place-items:center;box-shadow:var(--sh1)}
+  .send:hover{transform:translateY(-1px);box-shadow:var(--sh2)}
+  .hint{font:400 11.5px/1.4 var(--sans);text-align:center;margin-top:10px;color:var(--soft)}
+  .hint b{color:var(--slate);font-weight:600}
+
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:rgba(16,30,55,.15);border-radius:6px;border:2px solid transparent;
+    background-clip:padding-box}
+  ::-webkit-scrollbar-thumb:hover{background:rgba(16,30,55,.26);background-clip:padding-box}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="root" style="font-family:var(--sans);color:var(--ink);height:100vh;overflow:hidden;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased;background:radial-gradient(1200px 600px at 78% -10%, #FFF 0%, rgba(255,255,255,0) 60%),radial-gradient(900px 500px at -5% 110%, #EAF1FF 0%, rgba(234,241,255,0) 55%),var(--paper);">
+  <header class="topbar">
+    <div class="logo"><span class="mark">C</span> Cegid&nbsp;Entreprise</div>
+    <nav class="nav">
+      <a href="#" class="active">Import de données</a>
+    </nav>
+    <div class="top-status"><span id="srvdot" class="dot off"></span><span id="srvtxt">Connexion au serveur…</span></div>
+  </header>
+
+  <div class="stage">
+
+    <!-- LEFT -->
+    <section class="canvas" id="canvas">
+      <div class="welcome" id="welcome">
+        <div class="eyebrow">Assistant d'import · POC</div>
+        <h1>Importez vos données,<br>guidé pas à pas.</h1>
+        <p class="sub">Décrivez ce que vous voulez importer. L'assistant identifie le bon modèle, vous le présente, vérifie votre fichier, puis déclenche l'import — sous votre confirmation.</p>
+      </div>
+    </section>
+
+    <!-- RIGHT -->
+    <section class="chat">
+      <div class="chat-head">
+        <div class="t"><span class="ai">AI</span> Assistant d'import <span class="live">en ligne</span></div>
+        <div class="steps" id="steps">
+          <div class="step cur" data-s="0"><span class="dot">1</span><span class="nm">Choix</span></div>
+          <div class="step"      data-s="1"><span class="dot">2</span><span class="nm">Modèle</span></div>
+          <div class="step"      data-s="2"><span class="dot">3</span><span class="nm">Contrôle</span></div>
+          <div class="step"      data-s="3"><span class="dot">4</span><span class="nm">Valid.</span></div>
+          <div class="step"      data-s="4"><span class="dot">5</span><span class="nm">Import</span></div>
+        </div>
+      </div>
+
+      <div class="msgs" id="msgs"></div>
+
+      <div class="dock">
+        <label class="upload locked" id="upload">
+          <span class="ic" id="up-ic">🔒</span>
+          <span><span class="x" id="up-x">Dépôt verrouillé</span><span class="y" id="up-y">Choisissez d'abord un import pour afficher son modèle.</span></span>
+          <input type="file" id="file" accept=".csv,.tsv,.xlsx,.xls" hidden>
+        </label>
+        <div class="composer">
+          <span class="field"><input id="q" type="text" placeholder="Ex : « je veux importer les dons aux associations »" autocomplete="off"></span>
+          <button class="send" id="send" title="Envoyer">➤</button>
+        </div>
+        <p class="hint">Appuyez sur <b>Entrée</b> pour envoyer · Fichiers acceptés : <b>CSV, TSV, Excel</b> · <span style="opacity:.55">v1 augmenté · assistant LLM</span></p>
+      </div>
+    </section>
+  </div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+  const root = document.getElementById("root");
+    const API = (location.protocol === 'http:' || location.protocol === 'https:')
+      ? '' : 'http://localhost:8000';
+
+    const $ = s => root.querySelector(s);
+    const msgs = $('#msgs');
+    const state = { imports: [], chosen: null, templateShown: false };
+
+    function scrollDown(){ msgs.scrollTop = msgs.scrollHeight; }
+    function nowTime(){ return new Date().toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'}); }
+    function bubble(role, html){
+      const row = document.createElement('div');
+      row.className = 'row' + (role === 'me' ? ' me' : '');
+      const showTime = role !== 'sys';
+      row.innerHTML = `<div class="av ${role==='me'?'me':'bot'}">${role==='me'?'V':'AI'}</div>
+                       <div class="bub ${role}">${html}${showTime?`<span class="time">${nowTime()}</span>`:''}</div>`;
+      msgs.appendChild(row); scrollDown(); return row;
+    }
+    function sysNote(html){
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.innerHTML = `<div class="av bot">AI</div><div class="bub sys">${html}</div>`;
+      msgs.appendChild(row); scrollDown();
+    }
+    async function botSay(html, delay=520){
+      const t = document.createElement('div');
+      t.className = 'row';
+      t.innerHTML = `<div class="av bot">AI</div><div class="typing"><i></i><i></i><i></i></div>`;
+      msgs.appendChild(t); scrollDown();
+      await new Promise(r=>setTimeout(r, delay));
+      t.remove();
+      return bubble('bot', html);
+    }
+    function setStep(i){
+      root.querySelectorAll('.step').forEach(s=>{
+        const n = +s.dataset.s;
+        s.classList.toggle('done', n < i);
+        s.classList.toggle('cur',  n === i);
+      });
+    }
+    function markDone(i){
+      const s = root.querySelector(`.step[data-s="${i}"]`);
+      if(s){ s.classList.add('done'); s.classList.remove('cur'); }
+    }
+    function setStepCurrent(i){
+      root.querySelectorAll('.step').forEach(s=> s.classList.toggle('cur', +s.dataset.s === i));
+    }
+    function esc(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+    async function api(path, opts){
+      const r = await fetch(API + path, opts);
+      if(!r.ok){ const t = await r.text().catch(()=> ''); throw new Error(`${r.status} ${t}`); }
+      return r.json();
+    }
+
+    async function connect(){
+      try{
+        const h = await api('/health');
+        state.imports = (await api('/imports')).imports;
+        $('#srvdot').classList.remove('off');
+        $('#srvtxt').textContent = 'Serveur connecté';
+        return true;
+      }catch(e){
+        $('#srvtxt').textContent = 'Serveur hors ligne';
+        await botSay(`Je n'arrive pas à joindre le serveur. Lancez <span class="mono">python rest_api.py</span> puis rechargez cette page.`, 200);
+        return false;
+      }
+    }
+
+    // Is this a free-text question (→ LLM assistant) rather than an import command?
+    function _isQuestion(t){
+      return /\?/.test(t) ||
+        /\b(comment|pourquoi|quoi|qu['e]|c'?est quoi|c\s*quoi|explique|expliquer|aide|aidez|peux-tu|pouvez-vous|que (veut|signifie)|signifie|différence|est-ce|a quoi sert|à quoi sert|aide-moi)\b/i.test(t);
+    }
+
+    async function handleQuery(text){
+      bubble('me', esc(text));
+      if(/\b(voir|afficher|montre|consulter|ouvrir)\b.*\bbase\b|\bbase de donn[ée]es\b/i.test(text)){
+        await botSay(`Voici la base de données 👇`, 260);
+        await showDatabaseTable();
+        return;
+      }
+      // Import command → deterministic flow. Question / action → assistant.
+      // (Si un import est déjà en cours, on laisse l'assistant router l'intention :
+      //  diagnostic, édition, correction de masse, interrogation, guidage, aide.)
+      if(!_isQuestion(text) && !(state.chosen && state.rows)){
+        let res;
+        try{ res = await api('/imports/resolve', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({query:text})}); }
+        catch(e){ await botSay(`Le serveur n'a pas répondu. Vérifiez qu'il tourne (<span class="mono">python rest_api.py</span>).`); return; }
+        if(res.status === 'exact'){ await selectType(res.match.type, true); return; }
+        if(res.status === 'ambiguous'){
+          setStep(0);
+          const b = await botSay(`Vouliez-vous dire :`);
+          addChips(b, res.candidates, true);
+          return;
+        }
+        // not recognised as an import → treat as a question for the assistant
+      }
+      await askAssistant(text);
+    }
+
+    // ---- LLM assistant : réponses libres, contextualisées -------------------
+    // Build a compact snapshot of the current situation so answers are precise.
+    function assistantContext(){
+      const c = {};
+      if(state.chosen) c.type = state.chosen.type;
+      if(state.headers) c.headers = state.headers;
+      if(state.rows){                                   // the actual file content
+        c.row_count = state.rows.length;
+        c.rows = state.rows.slice(0, 300);              // cap payload; server samples further
+      }
+      if(state.cellErrors){
+        const er = state.cellErrors.filter(e=>e.type==='Erreur');
+        const wa = state.cellErrors.filter(e=>e.type==='Avertissement');
+        c.error_count = er.length; c.warning_count = wa.length;
+        c.errors = state.cellErrors.slice(0, 60).map(e=>({
+          row: e.row,
+          col: (state.headers && state.headers[e.col]) || ('colonne '+(e.col+1)),
+          kind: e.kind, type: e.type, value: e.value, desc: e.desc
+        }));
+      }
+      if(state.lastDbSize != null) c.db = state.lastDbSize;
+      if(state.compare){
+        const cc = {new:0, changed:0, identical:0};
+        state.compare.forEach(e=> cc[e.state]=(cc[e.state]||0)+1);
+        c.db_counts = cc;
+      }
+      return c;
+    }
+
+    async function askAssistant(text){
+      const typing = thinking();                       // show a thinking indicator
+      // Tant qu'aucun import n'est choisi → Q&A généraliste (/chat).
+      // Dès qu'un import est en cours → assistant qui AGIT sur le fichier (/assistant).
+      const useAgent = !!(state.chosen && state.chosen.type);
+      let res;
+      try{
+        if(useAgent){
+          res = await api(`/imports/${encodeURIComponent(state.chosen.type)}/assistant`,
+            {method:'POST', headers:{'Content-Type':'application/json'},
+             body:JSON.stringify({ message:text,
+               headers: state.headers || [],
+               rows: state.rows || [],
+               memory: state.assistantMemory || {},
+               context: assistantContext() })});
+        } else {
+          res = await api('/chat', {method:'POST', headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({message:text, context:assistantContext()})});
+        }
+      }catch(e){
+        typing?.remove();
+        await botSay(`Je n'ai pas pu répondre pour le moment. <span class="mono">${esc(String(e.message).slice(0,60))}</span>`);
+        return;
+      }
+      typing?.remove();
+
+      botSayIA(res.reply || "Je n'ai pas de réponse.");
+      if(!useAgent) return;
+
+      if(res.memory) state.assistantMemory = res.memory;   // mémoire (refus, dernier rapport)
+
+      // le fichier a été modifié (édition ou correction de masse) → MAJ du tableau
+      if(res.changed && Array.isArray(res.rows)){
+        state.rows = res.rows;
+        state.cellErrors = res.cell_errors || [];
+        fillTable(state.rows, state.rows.length, state.cellErrors);
+      }
+
+      // rapport de correction de masse : corrigé / à valider / impossible
+      if(res.report){
+        if((res.report.corrige||[]).length) renderAutoSummary(res.report.corrige, false);
+        renderAssistantReport(res.report);
+      }
+
+      // options de guidage → boutons cliquables
+      if((res.options||[]).length){
+        const b = await botSay(`Vous pouvez choisir :`, 200);
+        addActions(b, res.options.map(o=>({ label:o.label, onclick:()=>{
+          if(o.command){                      // bouton = vraie commande exécutée
+            bubble('me', esc(o.command)); handleQuery(o.command);
+          } else if(o.hint){                   // bouton = invite à préciser
+            botSayIA(o.hint);
+          } else {
+            bubble('me', esc(o.label)); handleQuery(o.label);
+          }
+        } })));
+      }
+
+      // suite du parcours après une modification
+      if(res.changed){
+        if((res.error_count||0)===0 && (res.warning_count||0)===0){
+          const r = await botSay(`✅ Plus aucune anomalie — le fichier est prêt à importer.`, 320);
+          addAction(r, "Confirmer l'import", ()=> (state.schema && state.schema.db_key) ? proceedToDatabase() : doImport());
+        } else if(res.manual_plan && (res.manual_plan.groups||[]).length){
+          state.manual = res.manual_plan;
+          const r = await botSay(`Il reste <b>${res.manual_plan.groups.length}</b> point(s) à valider ensemble.`, 320);
+          addAction(r, "Continuer les corrections", ()=>nextManual());
+        }
+      }
+    }
+
+    // Rapport de correction de masse (les 3 catégories demandées par le métier)
+    function renderAssistantReport(rep){
+      const box = document.createElement('div'); box.className='recap';
+      const section = (title, items, cls) => {
+        if(!items || !items.length) return '';
+        const li = items.map(it=>{
+          if(it.candidates && it.candidates.length)
+            return `<li>« <b>${esc(it.col)}</b> » : ${esc(it.value)} <span class="muted">×${it.count}</span> → proposé : <b>${esc(it.candidates[0].code)}</b></li>`;
+          if(it.raison)
+            return `<li>« <b>${esc(it.col)}</b> » : ${esc(it.value||'(vide)')} <span class="muted">×${it.count}</span> — ${esc(it.raison)}</li>`;
+          return `<li>${esc(it.title||it.col||'')}</li>`;
+        }).join('');
+        return `<div class="recap-it"><span class="recap-tx"><b class="${cls}">${title}</b><ul class="recap-sub">${li}</ul></span></div>`;
+      };
+      const html = section('🟠 À valider', rep.a_valider, 'wak') + section('🔴 Impossible (décision manuelle)', rep.impossible, 'erk');
+      if(!html) return;
+      const row = bubble('bot', `<b>Rapport de correction</b>`);
+      box.innerHTML = html;
+      row.querySelector('.bub').appendChild(box); scrollDown();
+    }
+
+    // a bot bubble tagged as the AI assistant (distinct from scripted messages)
+    function botSayIA(text){
+      const row = bubble('bot', '');
+      const bub = row.querySelector('.bub');
+      const tag = document.createElement('div'); tag.className='ia-tag';
+      tag.innerHTML = `✨ Assistant IA`;
+      const body = document.createElement('div');
+      body.innerHTML = esc(text).replace(/\n/g,'<br>');
+      bub.appendChild(tag); bub.appendChild(body);
+      scrollDown();
+      return row;
+    }
+
+    // lightweight "…thinking" bubble, removed when the answer arrives
+    function thinking(){
+      const row = bubble('bot', `<span class="dots"><i></i><i></i><i></i></span>`);
+      row.classList.add('thinking'); scrollDown();
+      return row;
+    }
+
+    function addChips(afterRow, items, withScore){
+      const wrap = document.createElement('div');
+      wrap.className = 'chips';
+      items.forEach(it=>{
+        const c = document.createElement('button');
+        c.className = 'chip';
+        c.innerHTML = `<span class="code">${esc(it.type)}</span> ${esc(it.label)}` +
+                      (withScore && it.score!=null ? ` <span class="sc">${Math.round(it.score)}%</span>` : '');
+        c.onclick = ()=> selectType(it.type, true);
+        wrap.appendChild(c);
+      });
+      afterRow.querySelector('.bub').appendChild(wrap);
+      scrollDown();
+    }
+
+    async function selectType(type, announce){
+      const imp = state.imports.find(i=>i.type===type) || {type, label:type};
+      state.chosen = imp;
+      state.file = null; state.mapping = {}; state.plan = null; state.pending = 0;
+      state.rows = null; state.cellErrors = null; state.manual = null;
+
+      if(announce) await botSay(`<b>${esc(imp.label)}</b> <span class="mono">${esc(type)}</span> ✓`, 360);
+
+      let schema;
+      try{ schema = await api(`/imports/${encodeURIComponent(type)}/schema`); }
+      catch(e){ await botSay(`Modèle indisponible pour <span class="mono">${esc(type)}</span>.`); return; }
+      state.schema = schema;
+
+      renderTemplate(schema.template_table);
+      state.templateShown = true;
+      unlockUpload();
+      setStep(1);
+      const cols = schema.template_table.columns.length;
+      const req  = schema.template_table.required_columns.length;
+      await botSay(`Modèle : <b>${cols} colonnes</b>, <b>${req} obligatoires</b> (★). Déposez votre fichier ⬇️`, 400);
+    }
+
+    function renderTemplate(t){
+      $('#welcome')?.remove();
+      const old = $('#tpl'); if(old) old.remove();
+      const sec = document.createElement('div');
+      sec.id = 'tpl';
+      const head = document.createElement('div');
+      head.className = 'tpl-head reveal';
+      head.innerHTML = `<div>
+          <div class="eyebrow">Modèle d'import</div>
+          <h1>${esc(t.label)}</h1>
+          <p class="sub">Structure attendue du fichier — <span id="rowcount">0 ligne</span>.</p>
+        </div><div class="tpl-actions"><span class="pill">${esc(t.form_id)}</span></div>`;
+      sec.appendChild(head);
+      if(state.dbReady) addDbToggle();      // only after an import has been done this session
+
+      const wrap = document.createElement('div');
+      wrap.className = 'tbl-wrap reveal';
+      const table = document.createElement('table');
+      const thead = document.createElement('thead');
+      const tr = document.createElement('tr');
+      t.columns.forEach(c=>{
+        const th = document.createElement('th');
+        const meta = [c.type, c.max_len?('max '+c.max_len):null, c.is_code?('table '+c.ref_table):null]
+                      .filter(Boolean).join(' · ');
+        th.innerHTML = `<span class="ix">${c.index}</span>${esc(c.name)}${c.required?'<span class="req">★</span>':''}
+                        <span class="colmeta">${esc(meta)}</span>`;
+        tr.appendChild(th);
+      });
+      thead.appendChild(tr); table.appendChild(thead);
+      const tb = document.createElement('tbody'); tb.id = 'tbody';
+      const er = document.createElement('tr'); er.className = 'empty-row';
+      const td = document.createElement('td'); td.colSpan = t.columns.length;
+      td.textContent = 'Aucune donnée — déposez votre fichier pour pré-remplir la table.';
+      er.appendChild(td); tb.appendChild(er); table.appendChild(tb);
+      wrap.appendChild(table); sec.appendChild(wrap);
+      $('#canvas').appendChild(sec);
+    }
+
+    function unlockUpload(){
+      const u = $('#upload');
+      u.classList.remove('locked'); u.classList.add('ready');
+      $('#up-ic').textContent = '📄';
+      $('#up-x').textContent = 'Déposez ou cliquez pour choisir un fichier';
+      $('#up-y').textContent = 'CSV, TSV ou Excel — le contexte est déjà connu.';
+    }
+    function lockUpload(){
+      const u = $('#upload');
+      u.classList.remove('ready'); u.classList.add('locked');
+      $('#up-ic').textContent = '🔒';
+      $('#up-x').textContent = 'Fichier déjà traité';
+      $('#up-y').textContent = 'Choisissez un import ci-dessus pour recommencer.';
+    }
+    async function handleFile(file){
+      if(!state.templateShown) return;
+      if($('#upload').classList.contains('locked')) return;
+      state.file = file;
+      state.manual = null;
+      bubble('me', `📎 ${esc(file.name)}`);
+      lockUpload();
+      lockChips();
+      setStep(2);
+
+      const r = await botSay(`Fichier reçu : <b>${esc(file.name)}</b>. Êtes-vous sûr de vouloir l'importer ?`, 380);
+      addActions(r, [
+        { label: "Importer", onclick: ()=>proceedReconcile() },
+        { label: "Modifier", cls: "ghost", onclick: ()=>resetFlow() },
+      ]);
+    }
+
+    async function proceedReconcile(){
+      const file = state.file;
+      let plan;
+      try{ plan = await api(`/imports/${encodeURIComponent(state.chosen.type)}/reconcile`, {method:'POST', body:fd(file)}); }
+      catch(e){ await botSay(`Fichier illisible. <span class="mono">${esc(String(e.message).slice(0,70))}</span>`); return; }
+
+      state.plan = plan;
+      state.mapping = {};
+      plan.mappings.forEach(m=>{ if(m.status==='exact') state.mapping[m.template_index]=m.file_index; });
+
+      if(plan.choices && plan.choices.length){
+        renderMappingCards(plan.choices);
+      } else {
+        await afterMapping();
+      }
+    }
+
+    function renderMappingCards(choices){
+      const taken = new Set(Object.keys(state.mapping).map(Number));
+      const ordered = choices.slice().sort((a,b)=>{
+        const sa = (a.candidates && a.candidates[0]) ? a.candidates[0].score : 0;
+        const sb = (b.candidates && b.candidates[0]) ? b.candidates[0].score : 0;
+        return sb - sa;
+      });
+      const picks = [];
+      ordered.forEach(m=>{
+        const best = (m.candidates||[]).find(c=> !taken.has(c.template_index)) || null;
+        if(best){ taken.add(best.template_index); state.mapping[best.template_index] = m.file_index; }
+        picks.push({m, cand: best});
+      });
+
+      const row = bubble('bot',
+        `Quelques colonnes ne portent pas le nom exact du modèle. Voici la correspondance retenue — validez pour continuer :`);
+      const group = document.createElement('div'); group.className = 'mapgroup';
+      picks.forEach(({m, cand})=>{
+        const card = document.createElement('div');
+        card.className = 'mapcard done ' + (cand ? 'accepted' : 'rejected');
+        card.innerHTML = cand
+          ? `<div class="maptxt">« <b>${esc(m.file_col)}</b> » → « <b>${esc(cand.template_col)}</b> » `+
+            `<span class="sc">${Math.round(cand.score)}%</span></div>`
+          : `<div class="maptxt">« <b>${esc(m.file_col)}</b> » — aucune colonne libre, ignorée.</div>`;
+        group.appendChild(card);
+      });
+      row.querySelector('.bub').appendChild(group);
+
+      const r = bubble('bot', `Correspondance prête.`);
+      addAction(r, "Valider les correspondances", ()=> afterMapping());
+      scrollDown();
+    }
+
+    async function afterMapping(){
+      const plan = state.plan;
+      const T = plan.template_order;
+
+      const notes = [];
+      const identity = T.every((_,i)=> state.mapping[i] === i);
+      if(!identity && Object.keys(state.mapping).length)
+        notes.push(`Colonnes réordonnées selon le modèle ↕️`);
+      const mapped = new Set(Object.keys(state.mapping).map(Number));
+      const missing = T.map((t,i)=>i).filter(i=>!mapped.has(i));
+      if(missing.length)
+        notes.push(`Manquantes (laissées vides) : ${missing.map(i=>`<span class="mono">${esc(T[i])}</span>`).join(', ')}`);
+      if(plan.extra && plan.extra.length)
+        notes.push(`Ignorées : ${plan.extra.map(m=>`<span class="mono">${esc(m.file_col)}</span>`).join(', ')}`);
+      if(notes.length) await botSay(notes.join('<br>'), 420);
+
+      const form = fd(state.file); form.append('mapping', JSON.stringify(state.mapping));
+      let res;
+      try{ res = await api(`/imports/${encodeURIComponent(state.chosen.type)}/finalize`, {method:'POST', body:form}); }
+      catch(e){ await botSay(`Erreur de préparation. <span class="mono">${esc(String(e.message).slice(0,70))}</span>`); return; }
+
+      markDone(2);
+      state.headers = res.headers;
+      state.rows = res.rows;
+      state.cellErrors = res.cell_errors;
+      fillTable(res.rows, res.row_count, res.cell_errors);
+
+      setStep(3);
+      if(res.valid){ await validatedOk(res); return; }
+
+      setStepCurrent(3);
+      const cnt = await botSay(`J'ai repéré <b class="erk">${res.error_count} erreur(s)</b> et `+
+                   `<b class="wak">${res.warning_count} avertissement(s)</b> — surlignées en `+
+                   `<b class="erk">rouge</b> et <b class="wak">orange</b> dans le tableau.`, 440);
+      if(res.error_count || res.warning_count)
+        addAction(cnt, "💬 Pourquoi ces erreurs ?", ()=>{ bubble('me','Pourquoi ces erreurs ?'); askAssistant('Explique les erreurs de mon fichier et comment les corriger.'); });
+
+      let auto;
+      try{ auto = await api(`/imports/${encodeURIComponent(state.chosen.type)}/corrections/auto`,
+            {method:'POST', headers:{'Content-Type':'application/json'},
+             body:JSON.stringify({headers:state.headers, rows:state.rows})}); }
+      catch(e){ await botSay(`Erreur d'analyse. <span class="mono">${esc(String(e.message).slice(0,70))}</span>`); return; }
+      state.pendingAuto = auto;
+
+      renderAutoSummary(auto.summary || [], true);
+      const r = await botSay(`Je peux corriger tout ceci automatiquement. Vous confirmez ?`, 380);
+      addActions(r, [
+        { label: "Corriger", onclick: ()=>applyAuto() },
+        { label: "✨ Corriger avec l'assistant", onclick: ()=>assistFix() },
+        { label: "Annuler", cls: "ghost", onclick: ()=>cancelCorrection() },
+      ]);
+    }
+
+    // Assistant-driven correction: applies every SAFE fix at once (normalisations
+    // + obvious codes like FRANCE→FR), explains it, then hands the remaining
+    // judgment calls to the usual manual cards.
+    async function assistFix(){
+      const typing = thinking();
+      let res;
+      try{ res = await api(`/imports/${encodeURIComponent(state.chosen.type)}/assist/fix`,
+            {method:'POST', headers:{'Content-Type':'application/json'},
+             body:JSON.stringify({headers:state.headers, rows:state.rows, context:assistantContext()})}); }
+      catch(e){ typing?.remove(); await botSay(`La correction assistée a échoué. <span class="mono">${esc(String(e.message).slice(0,70))}</span>`); return; }
+      typing?.remove();
+      state.rows = res.rows; state.cellErrors = res.cell_errors; state.manual = res.manual_plan; state.pendingAuto = null;
+      fillTable(res.rows, res.rows.length, res.cell_errors);
+      botSayIA(res.reply || "J'ai appliqué les corrections possibles.");
+      if((res.actions||[]).length) renderAutoSummary(res.actions, false);
+
+      const groups = (res.manual_plan && res.manual_plan.groups) || [];
+      if(groups.length){
+        const r = await botSay(`Il reste <b>${groups.length}</b> point(s) qui demandent votre décision. On les règle ensemble ?`, 380);
+        addAction(r, "Continuer les corrections", ()=>nextManual());
+      } else {
+        await finishCorrections();
+      }
+    }
+
+    async function validatedOk(res){
+      markDone(3);
+      await botSay(`Validation OK ✅ — aucun problème. Prêt pour l'import.`, 340);
+      if(state.schema && state.schema.db_key){ await proceedToDatabase(); return; }
+      const r = await botSay(`Confirmer l'import de <b>${esc(state.chosen.type)}</b> ?`, 300);
+      addAction(r, "Confirmer l'import", ()=>doImport());
+      setStepCurrent(4);
+    }
+
+    async function cancelCorrection(){
+      state.blocked = true;
+      state.pendingAuto = null;
+      const r = await botSay(`Correction annulée. Rien n'a été modifié et l'import est <b>bloqué</b>.`, 400);
+      addAction(r, "Reprendre depuis le début", ()=>restartFromScratch());
+    }
+
+    async function restartFromScratch(){
+      await resetFlow();
+      const chat = root.querySelector('section.chat');
+      if(chat) chat.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function applyAuto(){
+      const auto = state.pendingAuto;
+      if(!auto) return;
+      state.rows = auto.rows; state.cellErrors = auto.cell_errors; state.manual = auto.manual_plan;
+      state.pendingAuto = null;
+      fillTable(auto.rows, auto.rows.length, auto.cell_errors);
+      await botSay(`✅ Avertissements corrigés.`, 300);
+
+      const groups = (state.manual && state.manual.groups) || [];
+      if(!groups.length){ await finishCorrections(); return; }
+
+      const r = await botSay(`Il reste des <b class="erk">erreurs</b> qui demandent votre choix. On y passe ?`, 380);
+      addAction(r, "Corriger les erreurs", ()=>nextManual());
+    }
+
+    function renderAutoSummary(summary, preview){
+      const title = preview
+        ? `<b>Voici ce que je vais corriger automatiquement :</b>`
+        : `<b>✅ Corrections automatiques appliquées</b>`;
+      const row = bubble('bot', title);
+      const box = document.createElement('div'); box.className = 'recap';
+      summary.forEach(s=>{
+        const it = document.createElement('div'); it.className = 'recap-it';
+        let inner = `<span class="recap-ic">${esc(s.icon||'•')}</span>`+
+          `<span class="recap-tx"><b>${esc(s.title)}</b>`+
+          (s.count!=null?` <span class="recap-n">${s.count}</span>`:'')+
+          (s.detail?`<br><span class="muted">${esc(s.detail)}</span>`:'');
+        if(s.items && s.items.length){
+          inner += `<ul class="recap-sub">`+ s.items.map(x=>`<li>${x}</li>`).join('') +`</ul>`;
+        }
+        inner += `</span>`;
+        it.innerHTML = inner;
+        box.appendChild(it);
+      });
+      row.querySelector('.bub').appendChild(box);
+      scrollDown();
+    }
+
+    async function nextManual(){
+      root.querySelectorAll('.corr:not(.done)').forEach(el=> el.closest('.row')?.remove());
+      const groups = (state.manual && state.manual.groups) || [];
+      if(!groups.length){ await finishCorrections(); return; }
+      renderChoiceCard(groups[0]);
+    }
+
+    async function finishCorrections(){
+      markDone(3);
+      await botSay(`Tout est corrigé ✅. Le fichier est prêt.`, 340);
+      if(state.schema && state.schema.db_key){ await proceedToDatabase(); return; }
+      const r = await botSay(`Confirmer l'import de <b>${esc(state.chosen.type)}</b> ?`, 300);
+      addAction(r, "Confirmer l'import", ()=>doImport());
+      setStepCurrent(4);
+    }
+
+    // Unique business key (e.g. Code*) — the client must provide it. One entry
+    // per affected row; we never invent it. "Supprimer la ligne" stays as a fallback.
+    function renderIdentifierCard(g){
+      const col = g.cols[0];
+      const cell = ((g.values[0]||{}).cells || [])[0];
+      const rowIdx = cell ? cell[0] : null;
+      const rsIdx = state.headers.indexOf('Raison sociale');
+      const who = (rowIdx!=null && rsIdx>=0 && state.rows[rowIdx]) ? state.rows[rowIdx][rsIdx] : '';
+      const intro = `<b class="erk">●</b> « <b>${esc(g.col_name)}</b> » manquant`+
+                    (who? ` pour « <b>${esc(who)}</b> »` : ``)+`. `+
+                    `Saisissez le code fourni par le client, ou supprimez la ligne :`;
+      const row = bubble('bot', intro);
+      const card = document.createElement('div'); card.className='corr';
+      const opts = document.createElement('div'); opts.className='corropts';
+
+      const inp = document.createElement('input');
+      inp.type='text'; inp.className='codeinp'; inp.placeholder='Code de la société (ex. ABC123)';
+      const warn = document.createElement('div'); warn.className='inpwarn';
+
+      const ok = document.createElement('button'); ok.className='candbtn reco'; ok.textContent='Valider le code';
+      ok.onclick = async ()=>{
+        const val = (inp.value||'').trim();
+        if(!val){ warn.textContent='Saisissez un code.'; inp.focus(); return; }
+        const dup = state.rows.some((r,i)=> i!==rowIdx && (r[col]||'').trim().toLowerCase()===val.toLowerCase());
+        if(dup){ warn.textContent='Ce code existe déjà pour une autre société. Choisissez-en un autre.'; inp.focus(); return; }
+        card.querySelectorAll('button,input').forEach(x=>x.disabled=true);
+        await applyManualCell({cells:[cell], strategy:'set_value', new_value:val},
+                              `code « ${esc(val)} » saisi`, card);
+      };
+      inp.addEventListener('keydown', e=>{ if(e.key==='Enter') ok.click(); });
+
+      const del = document.createElement('button'); del.className='candbtn'; del.textContent='Supprimer la ligne';
+      del.onclick = async ()=>{
+        card.querySelectorAll('button,input').forEach(x=>x.disabled=true);
+        await applyManualCell({strategy:'delete_rows', rows:[rowIdx]}, `ligne supprimée`, card);
+      };
+
+      opts.appendChild(inp); opts.appendChild(ok); opts.appendChild(del);
+      card.appendChild(opts); card.appendChild(warn);
+      row.querySelector('.bub').appendChild(card);
+      g._card = card; setTimeout(()=>inp.focus(), 50); scrollDown();
+    }
+
+    // apply one identifier action to the server, then re-plan (handles the next row)
+    async function applyManualCell(corr, note, card){
+      let res;
+      try{ res = await api(`/imports/${encodeURIComponent(state.chosen.type)}/corrections/apply`,
+            {method:'POST', headers:{'Content-Type':'application/json'},
+             body:JSON.stringify({headers:state.headers, rows:state.rows, correction:corr})}); }
+      catch(e){ await botSay(`Échec. <span class="mono">${esc(String(e.message).slice(0,60))}</span>`); return; }
+      state.rows = res.rows; state.cellErrors = res.cell_errors; state.manual = res.manual_plan;
+      fillTable(res.rows, res.rows.length, res.cell_errors);
+      card.classList.add('done');
+      const o = card.querySelector('.corropts'); if(o) o.innerHTML = `<span class="tag ok">✓ ${note}</span>`;
+      await nextManual();
+    }
+
+    function renderChoiceCard(g){
+      if(g.kind === 'required' && g.identifier){ return renderIdentifierCard(g); }
+      const bothSides = g.cols && g.cols.length > 1;
+      const hasCands = (g.values||[]).some(v => (v.candidates||[]).length);
+      let intro;
+      if(g.kind === 'code' && g.conditional && hasCands){
+        intro = `<b class="erk">●</b> « <b>${esc(g.col_name)}</b> » — code NAF non reconnu. `+
+                `Choisissez le bon code ci-dessous :`;
+      } else if(g.kind === 'code' && hasCands){
+        intro = `<b class="erk">●</b> « <b>${esc(g.col_name)}</b> » — valeurs non reconnues. `+
+                `Choisissez le bon code, ou videz la valeur`+
+                (bothSides ? ` (appliqué partout)` : ``)+` :`;
+      } else if(g.kind === 'code'){
+        intro = `<b class="erk">●</b> « <b>${esc(g.col_name)}</b> » — code(s) invalide(s). `+
+                `Ces lignes ne sont pas importables telles quelles :`;
+      } else if(g.kind === 'siret'){
+        intro = `<b class="erk">●</b> « <b>${esc(g.col_name)}</b> » — SIRET invalide(s). `+
+                `Ces lignes ne sont pas importables telles quelles :`;
+      } else if(g.kind === 'required'){
+        intro = `<b class="erk">●</b> « <b>${esc(g.col_name)}</b> » — champ obligatoire vide. `+
+                `Ces lignes ne sont pas importables telles quelles :`;
+      } else {
+        intro = `<b class="erk">●</b> « <b>${esc(g.col_name)}</b> » — à corriger :`;
+      }
+      const row = bubble('bot', intro);
+      const card = document.createElement('div'); card.className='corr';
+      const wrap = document.createElement('div'); wrap.className='corrvals';
+
+      g.values.forEach(v=>{
+        const line = document.createElement('div'); line.className='corrval';
+        line.innerHTML = `<div class="corrvallbl">« <b>${esc(v.value||'(vide)')}</b> » <span class="muted">×${v.count}</span></div>`;
+        const opts = document.createElement('div'); opts.className='corropts';
+        (v.candidates||[]).forEach(cd=>{
+          const b=document.createElement('button'); b.className='candbtn';
+          b.innerHTML = `${esc(cd.code)} <span class="sc">${esc(cd.label)}</span>`;
+          b.onclick = ()=> applyChoice(g, v, {cols:g.cols, strategy:'set_code', value:v.value, new_value:cd.code},
+                                       `« ${esc(v.value)} » → « ${esc(cd.code)} »`);
+          opts.appendChild(b);
+        });
+        if((v.candidates||[]).length && !g.conditional){
+          const cl=document.createElement('button'); cl.className='candbtn'; cl.textContent='Vider la valeur';
+          cl.onclick = ()=> applyChoice(g, v, {cols:g.cols, strategy:'clear', value:v.value},
+                                        `« ${esc(v.value)} » vidée`);
+          opts.appendChild(cl);
+        }
+        const dr=document.createElement('button'); dr.className='candbtn reco'; dr.textContent='Supprimer la ligne';
+        dr.onclick = ()=> applyChoice(g, v, {strategy:'delete_rows', rows:(v.rows||v.cells.map(c=>c[0]))},
+                                      `${(v.rows||v.cells).length} ligne(s) supprimée(s)`);
+        opts.appendChild(dr);
+        line.appendChild(opts); wrap.appendChild(line);
+        v._line = line;
+      });
+      card.appendChild(wrap);
+      row.querySelector('.bub').appendChild(card);
+      g._card = card;
+      scrollDown();
+    }
+
+    async function applyChoice(g, v, corr, note){
+      if(v._done) return;
+      v._done = true;
+      if(v._line){ v._line.querySelectorAll('button,input').forEach(x=>x.disabled=true);
+        v._line.querySelector('.corropts').innerHTML = `<span class="tag ok">✓ ${note}</span>`; }
+      let res;
+      try{ res = await api(`/imports/${encodeURIComponent(state.chosen.type)}/corrections/apply`,
+            {method:'POST', headers:{'Content-Type':'application/json'},
+             body:JSON.stringify({headers:state.headers, rows:state.rows, correction:corr})}); }
+      catch(e){ await botSay(`Échec. <span class="mono">${esc(String(e.message).slice(0,60))}</span>`); return; }
+      state.rows = res.rows; state.cellErrors = res.cell_errors; state.manual = res.manual_plan;
+      fillTable(res.rows, res.rows.length, res.cell_errors);
+
+      if(g.values.every(x=>x._done)){
+        if(g._card) g._card.classList.add('done');
+        await botSay(`✓ « ${esc(g.col_name)} » traité.`, 240);
+        await nextManual();
+      }
+    }
+
+    // ===================================================== F8b — database step
+    // After validation/correction, compare the file against the stored database
+    // and let the user pick which entities to import (new + changed pre-checked,
+    // identical shown for reference). Only for imports that define a db_key.
+    async function proceedToDatabase(){
+      let cmp;
+      try{ cmp = await api(`/imports/${encodeURIComponent(state.chosen.type)}/db/compare`,
+            {method:'POST', headers:{'Content-Type':'application/json'},
+             body:JSON.stringify({headers:state.headers, rows:state.rows})}); }
+      catch(e){ await botSay(`Comparaison base impossible. <span class="mono">${esc(String(e.message).slice(0,70))}</span>`); return; }
+      state.compare = cmp.entities;
+      state.lastDbSize = cmp.db_size;
+      const c = cmp.counts;
+      await botSay(`Comparaison avec la base de données (${cmp.db_size} société(s) enregistrée(s)) : `+
+                   `<b class="okk">${c.new} nouvelle(s)</b>, <b class="wak">${c.changed} modifiée(s)</b>, `+
+                   `<b class="muted">${c.identical} identique(s)</b>.`, 460);
+      setStepCurrent(4);
+      if(c.new===0 && c.changed===0){
+        const r = await botSay(`Toutes les sociétés sont déjà à jour dans la base — il n'y a rien à importer.`, 380);
+        addAction(r, "Reprendre depuis le début", ()=>restartFromScratch());
+        return;
+      }
+      renderDbSelection(cmp.entities);
+    }
+
+    const _DB_BADGE = { new:['okk','Nouvelle'], changed:['wak','Modifiée'], identical:['muted','Identique'] };
+
+    function renderDbSelection(entities){
+      const row = bubble('bot',
+        `Sélectionnez les sociétés à importer. Les <b>nouvelles</b> et <b>modifiées</b> sont pré-cochées ; `+
+        `les <b>identiques</b> sont décochées (déjà à jour) :`);
+      const card = document.createElement('div'); card.className='dbsel';
+
+      // controls
+      const ctl = document.createElement('div'); ctl.className='dbctl';
+      const bAll = document.createElement('button'); bAll.className='candbtn'; bAll.textContent='Tout sélectionner';
+      const bNone= document.createElement('button'); bNone.className='candbtn'; bNone.textContent='Tout désélectionner';
+      ctl.appendChild(bAll); ctl.appendChild(bNone); card.appendChild(ctl);
+
+      const list = document.createElement('div'); list.className='dblist';
+      const order = { new:0, changed:1, identical:2, invalid:3 };
+      const sorted = entities.slice().sort((a,b)=> (order[a.state]-order[b.state]));
+      const boxes = [];
+      sorted.forEach(e=>{
+        const [cls,label] = _DB_BADGE[e.state] || ['muted', e.state];
+        const item = document.createElement('label'); item.className='dbitem';
+        const cb = document.createElement('input'); cb.type='checkbox';
+        cb.checked = (e.state==='new' || e.state==='changed');
+        cb.dataset.row = e.row; cb.disabled = (e.state==='invalid');
+        boxes.push(cb);
+        const meta = document.createElement('div'); meta.className='dbmeta';
+        meta.innerHTML = `<span class="dbbadge ${cls}">${label}</span> `+
+          `<b>${esc(e.code||'—')}</b> <span class="muted">${esc(e.raison||'')}</span> `+
+          `<span class="mono dbkey">${esc(e.key||'')}</span>`;
+        if(e.state==='changed' && e.diffs && e.diffs.length){
+          const dl = document.createElement('div'); dl.className='dbdiffs';
+          dl.innerHTML = e.diffs.map(d=>
+            `<span class="dbdiff"><b>${esc(d.field)}</b> : <span class="old">${esc(d.old||'∅')}</span> → <span class="new">${esc(d.new||'∅')}</span></span>`
+          ).join('');
+          meta.appendChild(dl);
+        }
+        item.appendChild(cb); item.appendChild(meta);
+        list.appendChild(item);
+      });
+      card.appendChild(list);
+
+      const foot = document.createElement('div'); foot.className='dbfoot';
+      const confirm = document.createElement('button'); confirm.className='action';
+      const refresh = ()=>{
+        const n = boxes.filter(b=>b.checked).length;
+        confirm.textContent = `Importer la sélection (${n})`;
+        confirm.disabled = (n===0);
+      };
+      boxes.forEach(b=> b.addEventListener('change', refresh));
+      bAll.onclick = ()=>{ boxes.forEach(b=>{ if(!b.disabled) b.checked=true; }); refresh(); };
+      bNone.onclick= ()=>{ boxes.forEach(b=> b.checked=false); refresh(); };
+      confirm.onclick = ()=>{
+        const rowsIdx = boxes.filter(b=>b.checked).map(b=> parseInt(b.dataset.row,10));
+        if(!rowsIdx.length) return;
+        card.querySelectorAll('button,input').forEach(x=>x.disabled=true);
+        bubble('me', `Importer la sélection (${rowsIdx.length})`);
+        doDbImport(rowsIdx);
+      };
+      foot.appendChild(confirm); card.appendChild(foot);
+      row.querySelector('.bub').appendChild(card);
+      refresh(); scrollDown();
+    }
+
+    async function doDbImport(rowsIdx){
+      const rows = rowsIdx.map(i=> state.rows[i]).filter(Boolean);
+      let res;
+      try{ res = await api(`/imports/${encodeURIComponent(state.chosen.type)}/db/commit`,
+            {method:'POST', headers:{'Content-Type':'application/json'},
+             body:JSON.stringify({headers:state.headers, rows})}); }
+      catch(e){ await botSay(`L'import a été refusé. <span class="mono">${esc(String(e.message).slice(0,90))}</span>`); return; }
+      markDone(4);
+      let msg = `<b>Import réussi.</b> ${res.added} société(s) ajoutée(s), ${res.updated} mise(s) à jour. `+
+                `Base : ${res.db_size} société(s) au total.`;
+      state.lastDbSize = res.db_size;
+      if(res.warnings && res.warnings.length) msg += `<br><span class="wak">${esc(res.warnings.join(' '))}</span>`;
+      sysNote(msg);
+      state.dbReady = true;                 // enable the "Voir la base de données" toggle
+      addDbToggle();
+    }
+
+    // ---- Database table view (clear, human-readable view of the stored DB) ----
+    const _DBVIEW_COLS = ["Code*","Raison sociale","SIRET*","Pays*","Adresse-ville"];
+    // Show the "Voir la base de données" toggle on the current model header.
+    // Called only once an import has completed (state.dbReady), so it does not
+    // appear on a fresh page load.
+    function addDbToggle(){
+      const actions = $('#tpl .tpl-actions');
+      if(!actions || actions.querySelector('#db-toggle')) return;
+      const b = document.createElement('button');
+      b.id='db-toggle'; b.className='candbtn reco'; b.textContent='Voir la base de données';
+      b.onclick = ()=> showDatabaseTable();
+      actions.appendChild(b);
+    }
+
+    async function showDatabaseTable(){
+      const type = (state.chosen && state.chosen.type) || 'SOCIETES';
+      let data;
+      try{ data = await api(`/imports/${encodeURIComponent(type)}/db/all`); }
+      catch(e){ await botSay(`Base indisponible. <span class="mono">${esc(String(e.message).slice(0,70))}</span>`); return; }
+      const recs = data.records || [];
+      // hide (don't destroy) the current left-panel content so we can restore it as-is
+      $('#dbview')?.remove();
+      Array.from($('#canvas').children).forEach(ch=>{ ch.dataset._hidden='1'; ch.style.display='none'; });
+      const sec = document.createElement('div'); sec.id='dbview';
+      const head = document.createElement('div'); head.className='tpl-head reveal';
+      head.innerHTML = `<div>
+          <div class="eyebrow">Base de données</div>
+          <h1>${esc(type)} — ${recs.length} société(s)</h1>
+          <p class="sub">Enregistrements stockés, du plus récemment importé au plus ancien.</p>
+        </div><button id="db-back" class="candbtn reco">← Revenir au modèle</button>`;
+      sec.appendChild(head);
+
+      const wrap=document.createElement('div'); wrap.className='tbl-wrap reveal';
+      const table=document.createElement('table');
+      const cols=_DBVIEW_COLS.slice();
+      const thead=document.createElement('thead'); const tr=document.createElement('tr');
+      cols.concat(["Créé le","Mis à jour le"]).forEach(c=>{
+        const th=document.createElement('th'); th.innerHTML=`${esc(c)}`; tr.appendChild(th);
+      });
+      thead.appendChild(tr); table.appendChild(thead);
+      const tb=document.createElement('tbody');
+      if(!recs.length){
+        const er=document.createElement('tr'); er.className='empty-row';
+        const td=document.createElement('td'); td.colSpan=cols.length+2;
+        td.textContent='Base vide — aucun import pour le moment.';
+        er.appendChild(td); tb.appendChild(er);
+      }
+      recs.forEach(r=>{
+        const row=document.createElement('tr');
+        cols.forEach(c=>{ const td=document.createElement('td'); td.textContent=r[c]||''; row.appendChild(td); });
+        const c1=document.createElement('td'); c1.className='dbts'; c1.textContent=r['_created_at']||''; row.appendChild(c1);
+        const c2=document.createElement('td'); c2.className='dbts'; c2.textContent=r['_updated_at']||''; row.appendChild(c2);
+        tb.appendChild(row);
+      });
+      table.appendChild(tb); wrap.appendChild(table); sec.appendChild(wrap);
+      $('#canvas').appendChild(sec);
+      $('#db-back').onclick = ()=> restoreCanvas();
+    }
+
+    // restore the left panel exactly as it was before opening the database view
+    function restoreCanvas(){
+      $('#dbview')?.remove();
+      Array.from($('#canvas').children).forEach(ch=>{
+        if(ch.dataset && ch.dataset._hidden){ ch.style.display=''; delete ch.dataset._hidden; }
+      });
+      // nothing to restore (DB opened before any import) → show the welcome screen
+      if(!$('#canvas').querySelector(':scope > *:not(#dbview)')){
+        const w = document.createElement('div'); w.className='welcome'; w.id='welcome';
+        w.innerHTML = `<div class="eyebrow">Assistant d'import · POC</div>
+          <h1>Importez vos données,<br>guidé pas à pas.</h1>
+          <p class="sub">Décrivez ce que vous voulez importer. L'assistant identifie le bon modèle, vous le présente, vérifie votre fichier, puis déclenche l'import — sous votre confirmation.</p>`;
+        $('#canvas').appendChild(w);
+      }
+    }
+
+    async function doImport(){
+      let res;
+      try{ res = await api(`/imports/${encodeURIComponent(state.chosen.type)}/import-rows`,
+            {method:'POST', headers:{'Content-Type':'application/json'},
+             body:JSON.stringify({headers:state.headers, rows:state.rows})}); }
+      catch(e){ await botSay(`L'import a été refusé. <span class="mono">${esc(String(e.message).slice(0,90))}</span>`); return; }
+      markDone(4);
+      sysNote(`<b>Import réussi.</b> ${res.imported_rows} ligne(s) importée(s). Journal clôturé.`);
+    }
+
+    function fd(file){ const f = new FormData(); f.append('file', file); return f; }
+
+    // clickable example questions → sent to the LLM assistant
+    function addSuggestions(row, questions){
+      const wrap = document.createElement('div'); wrap.className='suggests';
+      questions.forEach(q=>{
+        const b = document.createElement('button'); b.className='suggest';
+        b.textContent = q;
+        b.onclick = ()=>{ wrap.querySelectorAll('button').forEach(x=>x.disabled=true);
+                          bubble('me', esc(q)); askAssistant(q); };
+        wrap.appendChild(b);
+      });
+      row.querySelector('.bub').appendChild(wrap); scrollDown();
+    }
+
+    function addAction(row, label, onclick){
+      const b = document.createElement('button');
+      b.className = 'action'; b.textContent = label;
+      b.onclick = ()=>{ b.disabled = true; bubble('me', esc(label)); onclick(); };
+      row.querySelector('.bub').appendChild(b); scrollDown();
+    }
+
+    function addActions(row, actions){
+      const wrap = document.createElement('div'); wrap.className = 'actions';
+      actions.forEach(a=>{
+        const b = document.createElement('button');
+        b.className = 'action' + (a.cls ? ' '+a.cls : '');
+        b.textContent = a.label;
+        b.onclick = ()=>{ wrap.querySelectorAll('button').forEach(x=>x.disabled=true);
+                          bubble('me', esc(a.label)); a.onclick(); };
+        wrap.appendChild(b);
+      });
+      row.querySelector('.bub').appendChild(wrap); scrollDown();
+    }
+
+    function lockChips(){ root.querySelectorAll('.chip').forEach(c=>{ c.disabled=true; c.classList.add('locked'); }); }
+    function unlockChips(){ root.querySelectorAll('.chip').forEach(c=>{ c.disabled=false; c.classList.remove('locked'); }); }
+
+    async function resetFlow(){
+      state.blocked = false;
+      state.file = null; state.mapping = {}; state.plan = null; state.pending = 0;
+      state.rows = null; state.cellErrors = null; state.manual = null; state.pendingAuto = null;
+      state.dbReady = false;
+      $('#dbview')?.remove();
+      unlockChips(); unlockUpload();
+      if(state.schema) renderTemplate(state.schema.template_table);
+      setStep(1);
+      await botSay(`D'accord — vous pouvez re-déposer un fichier corrigé, ou choisir un autre import ci-dessus.`, 360);
+    }
+
+    function fillTable(rows, total, cellErrors){
+      const tb = $('#tbody'); if(!tb) return;
+      tb.innerHTML = '';
+      total = (total==null) ? rows.length : total;
+      const rc = $('#rowcount');
+      if(rc){
+        let label = total + (total>1?' lignes':' ligne');
+        if(rows.length < total) label += ` (aperçu des ${rows.length} premières)`;
+        rc.textContent = label;
+      }
+      const emap = {};
+      (cellErrors||[]).forEach(c=>{ const k=c.row+'-'+c.col; if(!emap[k] || c.type==='Erreur') emap[k]=c; });
+
+      if(!rows.length){
+        const tr = document.createElement('tr'); tr.className='empty-row';
+        const td = document.createElement('td');
+        td.colSpan = root.querySelectorAll('#tpl thead th').length || 1;
+        td.textContent = 'Fichier sans ligne de données (modèle vide).'; tr.appendChild(td); tb.appendChild(tr);
+        return;
+      }
+      rows.forEach((r,i)=>{
+        const tr = document.createElement('tr'); tr.className = 'reveal';
+        tr.style.animationDelay = Math.min(i*30,300)+'ms';
+        let rowHasErr = false;
+        r.forEach((v,ci)=>{
+          const td = document.createElement('td'); td.textContent = v;
+          const ce = emap[i+'-'+ci];
+          if(ce){
+            td.classList.add(ce.type==='Erreur' ? 'cell-err' : 'cell-warn');
+            td.title = ce.desc;
+            if(ce.type==='Erreur') rowHasErr = true;
+          }
+          tr.appendChild(td);
+        });
+        if(rowHasErr) tr.classList.add('row-err');
+        tb.appendChild(tr);
+      });
+    }
+
+    function send(){
+      const v = $('#q').value.trim(); if(!v) return;
+      $('#q').value = ''; handleQuery(v);
+    }
+    $('#send').onclick = send;
+    $('#q').addEventListener('keydown', e=>{ if(e.key==='Enter') send(); });
+    $('#file').addEventListener('change', e=>{ if(e.target.files[0]) handleFile(e.target.files[0]); });
+    $('#upload').addEventListener('click', e=>{ if($('#upload').classList.contains('locked')) e.preventDefault(); });
+    const up = $('#upload');
+    ['dragover','dragenter'].forEach(ev=>up.addEventListener(ev,e=>{e.preventDefault(); if(state.templateShown) up.classList.add('ready');}));
+    up.addEventListener('drop', e=>{ e.preventDefault(); if(state.templateShown && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+
+    (async function(){
+      const ok = await connect();
+      if(ok){
+        await botSay(`Bonjour 👋 <b>Quel fichier voulez-vous importer ?</b>`, 320);
+        const b = await botSay(`Décrivez-le, ou choisissez :`, 380);
+        addChips(b, state.imports.map(i=>({type:i.type,label:i.label})), false);
+      }
+    })();
+});
+</script>
+</body>
+</html>
